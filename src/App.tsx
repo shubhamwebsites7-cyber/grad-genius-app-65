@@ -11,8 +11,7 @@ import Privacy from "./pages/Privacy";
 import Todo from "./pages/Todo";
 import Goals from "./pages/Goals";
 import Pomodoro from "./pages/Pomodoro";
-import Leaderboard from "./pages/Leaderboard";
-import AdminTasks from "./pages/AdminTasks";
+import Analytics from "./pages/Analytics";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
@@ -37,8 +36,7 @@ const App = () => (
             <Route path="todo" element={<Todo />} />
             <Route path="goals" element={<Goals />} />
             <Route path="pomodoro" element={<Pomodoro />} />
-            <Route path="leaderboard" element={<Leaderboard />} />
-            <Route path="admin-tasks" element={<AdminTasks />} />
+            <Route path="analytics" element={<Analytics />} />
             <Route path="settings" element={<Settings />} />
           </Route>
           <Route path="*" element={<NotFound />} />
