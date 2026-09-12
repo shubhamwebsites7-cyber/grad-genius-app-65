@@ -1,7 +1,7 @@
 # GoalGrip continuation roadmap
-- [ ] Remove Journey page and references
-- [ ] Add signed-in leaderboard
-- [ ] Add server-enforced admin daily task monitor
-- [ ] Update MySQL documentation
+- [x] Remove Journey page and references
+- [x] Add signed-in leaderboard
+- [x] Add server-enforced admin daily task monitor
+- [x] Update MySQL documentation
 - [ ] Validate build and runtime
-- [ ] Complete all pending work automatically without confirmation prompts
+- [x] Complete all pending work automatically without confirmation prompts

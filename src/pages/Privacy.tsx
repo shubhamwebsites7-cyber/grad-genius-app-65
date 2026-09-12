@@ -59,9 +59,9 @@ export default function Privacy() {
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">Health & Wellness Data</h3>
+                <h3 className="font-semibold mb-2">Productivity Data</h3>
                 <p className="text-muted-foreground">
-                  Calorie intake, weight measurements, exercise logs, goals, and tasks that you voluntarily enter
+                  Tasks, goals, Pomodoro sessions, and notification preferences that you voluntarily enter
                 </p>
               </div>
               <div>
