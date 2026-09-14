@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Play, Pause, RotateCcw, ChevronDown, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check } from 'lucide-react';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check, ArrowRight } from 'lucide-react';
 import { addDays } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -117,7 +117,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
     .filter((s) => s.date === dateStr)
     .map((s) => {
       const rawStart = (new Date(s.started_at).getTime() - dayStart) / dayMs;
-      const rawEnd = (new Date(s.ended_at).getTime() - dayStart) / dayMs;
+      const rawEnd = (new Date(s.started_at).getTime() + s.duration_seconds * 1000 - dayStart) / dayMs;
       const start = Math.min(1, Math.max(0, rawStart));
       const end = Math.min(1, Math.max(0, rawEnd));
       return { start, end, color: CATEGORY_COLOR[s.priority] };
@@ -196,6 +196,12 @@ export default function Pomodoro() {
   const [remainingMs, setRemainingMs] = useState(PRESETS.classic.work * 1000);
   const intervalStartRef = useRef<number | null>(null);
   const tickRef = useRef<number | null>(null);
+  const activeStartedAtRef = useRef<number | null>(null);
+  const phaseStartedAtRef = useRef<number | null>(null);
+  const accumulatedMsRef = useRef(0);
+  const phaseCategoryRef = useRef<Category | null>(null);
+  const phaseTaskIdRef = useRef<string | null>(null);
+  const completionGuardRef = useRef(false);
 
   const [viewDate, setViewDate] = useState<Date>(new Date());
   const [sessions, setSessions] = useState<PomoSession[]>([]);
@@ -334,30 +340,72 @@ export default function Pomodoro() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, mode, preset]);
 
-  const recordSession = async (cat: Category, durationSec: number) => {
-    if (!user) return;
-    const ended = new Date();
-    const started = new Date(ended.getTime() - durationSec * 1000);
-    await (supabase as any).from('pomodoro_sessions').insert([
+  const recordSession = async (cat: Category, durationSec: number, startedAt: Date, endedAt: Date) => {
+    if (!user) return false;
+    const { error } = await (supabase as any).from('pomodoro_sessions').insert([
       {
         user_id: user.id,
-        task_id: cat === 'break' ? null : selectedTaskId,
+        task_id: cat === 'break' ? null : phaseTaskIdRef.current,
         priority: cat,
-        started_at: started.toISOString(),
-        ended_at: ended.toISOString(),
+        started_at: startedAt.toISOString(),
+        ended_at: endedAt.toISOString(),
         duration_seconds: durationSec,
-        date: format(ended, 'yyyy-MM-dd'),
+        date: format(startedAt, 'yyyy-MM-dd'),
       },
     ]);
-    fetchSessions();
+    if (error) {
+      toast({ title: 'Could not save session', description: error.message, variant: 'destructive' });
+      return false;
+    }
+    await fetchSessions();
+    return true;
+  };
+
+  const clearPhaseTracking = () => {
+    activeStartedAtRef.current = null;
+    phaseStartedAtRef.current = null;
+    accumulatedMsRef.current = 0;
+    phaseCategoryRef.current = null;
+    phaseTaskIdRef.current = null;
+    intervalStartRef.current = null;
+  };
+
+  const getTrackedMs = () => accumulatedMsRef.current + (
+    activeStartedAtRef.current ? Date.now() - activeStartedAtRef.current : 0
+  );
+
+  const savePartialSession = async () => {
+    const category = phaseCategoryRef.current;
+    const phaseStartedAt = phaseStartedAtRef.current;
+    if (!category || !phaseStartedAt) return false;
+
+    const durationSec = Math.floor(getTrackedMs() / 1000);
+    const endedAt = new Date();
+    if (durationSec < 5 * 60) {
+      clearPhaseTracking();
+      return false;
+    }
+
+    const saved = await recordSession(
+      category,
+      durationSec,
+      new Date(endedAt.getTime() - durationSec * 1000),
+      endedAt,
+    );
+    clearPhaseTracking();
+    return saved;
   };
 
   const handleIntervalComplete = async () => {
+    if (completionGuardRef.current) return;
+    completionGuardRef.current = true;
     setRunning(false);
     const finishedMode = mode;
-    const dur = finishedMode === 'break' ? PRESETS[preset].break : PRESETS[preset].work;
     const cat: Category = finishedMode === 'break' ? 'break' : (selectedTask?.priority || 'low');
-    await recordSession(cat, dur);
+    const endedAt = new Date();
+    const durationSec = Math.max(1, Math.floor(getTrackedMs() / 1000));
+    await recordSession(cat, durationSec, new Date(endedAt.getTime() - durationSec * 1000), endedAt);
+    clearPhaseTracking();
     if (finishedMode === 'work') {
       setMode('break');
       setRemainingMs(PRESETS[preset].break * 1000);
@@ -371,9 +419,11 @@ export default function Pomodoro() {
       playBreakCompleteAlert();
       notifyPomodoroComplete();
     }
+    completionGuardRef.current = false;
   };
 
   const start = () => {
+    const startingMode = mode === 'idle' ? 'work' : mode;
     if (mode === 'idle') {
       if (!selectedTaskId) {
         toast({ title: 'Pick a task', description: 'Select a task to focus on.', variant: 'destructive' });
@@ -382,14 +432,38 @@ export default function Pomodoro() {
       setMode('work');
       setRemainingMs(PRESETS[preset].work * 1000);
     }
+    const now = Date.now();
+    if (!phaseStartedAtRef.current) phaseStartedAtRef.current = now;
+    activeStartedAtRef.current = now;
+    phaseCategoryRef.current = startingMode === 'break' ? 'break' : (selectedTask?.priority || 'low');
+    phaseTaskIdRef.current = startingMode === 'break' ? null : selectedTaskId;
     intervalStartRef.current = Date.now();
     setRunning(true);
   };
-  const pause = () => setRunning(false);
-  const reset = () => {
+  const pause = () => {
+    if (activeStartedAtRef.current) {
+      accumulatedMsRef.current += Date.now() - activeStartedAtRef.current;
+      activeStartedAtRef.current = null;
+    }
     setRunning(false);
+  };
+  const reset = async () => {
+    setRunning(false);
+    await savePartialSession();
     setMode('idle');
     setRemainingMs(PRESETS[preset].work * 1000);
+  };
+
+  const skipPhase = async () => {
+    setRunning(false);
+    const saved = await savePartialSession();
+    const nextMode = mode === 'break' ? 'work' : 'break';
+    setMode(nextMode);
+    setRemainingMs((nextMode === 'break' ? PRESETS[preset].break : PRESETS[preset].work) * 1000);
+    toast({
+      title: nextMode === 'break' ? 'Break started' : 'Focus started',
+      description: saved ? 'Your completed time was added to the timeline.' : 'The timer is ready when you are.',
+    });
   };
 
   useEffect(() => {
@@ -491,6 +565,15 @@ export default function Pomodoro() {
               <Button onClick={reset} variant="outline">
                 <RotateCcw className="h-4 w-4 mr-1" /> Reset
               </Button>
+              <Button
+                onClick={skipPhase}
+                variant="outline"
+                size="icon"
+                aria-label={mode === 'break' ? 'Skip to focus' : 'Skip to break'}
+                title={mode === 'break' ? 'Skip to focus' : 'Skip to break'}
+              >
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -526,7 +609,7 @@ export default function Pomodoro() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-h-[360px] flex flex-col items-center justify-center">
             <DayRing sessions={daySessions} dateStr={viewDateStr} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
