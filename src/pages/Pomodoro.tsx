@@ -341,7 +341,7 @@ export default function Pomodoro() {
   }, [running, mode, preset]);
 
   const recordSession = async (cat: Category, durationSec: number, startedAt: Date, endedAt: Date) => {
-    if (!user) return;
+    if (!user) return false;
     const { error } = await (supabase as any).from('pomodoro_sessions').insert([
       {
         user_id: user.id,
@@ -355,9 +355,10 @@ export default function Pomodoro() {
     ]);
     if (error) {
       toast({ title: 'Could not save session', description: error.message, variant: 'destructive' });
-      return;
+      return false;
     }
     await fetchSessions();
+    return true;
   };
 
   const clearPhaseTracking = () => {
@@ -385,9 +386,14 @@ export default function Pomodoro() {
       return false;
     }
 
-    await recordSession(category, durationSec, new Date(phaseStartedAt), endedAt);
+    const saved = await recordSession(
+      category,
+      durationSec,
+      new Date(endedAt.getTime() - durationSec * 1000),
+      endedAt,
+    );
     clearPhaseTracking();
-    return true;
+    return saved;
   };
 
   const handleIntervalComplete = async () => {
@@ -395,11 +401,10 @@ export default function Pomodoro() {
     completionGuardRef.current = true;
     setRunning(false);
     const finishedMode = mode;
-    const dur = finishedMode === 'break' ? PRESETS[preset].break : PRESETS[preset].work;
     const cat: Category = finishedMode === 'break' ? 'break' : (selectedTask?.priority || 'low');
     const endedAt = new Date();
-    const startedAt = new Date(phaseStartedAtRef.current || endedAt.getTime() - dur * 1000);
-    await recordSession(cat, dur, startedAt, endedAt);
+    const durationSec = Math.max(1, Math.floor(getTrackedMs() / 1000));
+    await recordSession(cat, durationSec, new Date(endedAt.getTime() - durationSec * 1000), endedAt);
     clearPhaseTracking();
     if (finishedMode === 'work') {
       setMode('break');
