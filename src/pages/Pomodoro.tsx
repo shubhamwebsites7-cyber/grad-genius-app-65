@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Play, Pause, RotateCcw, ChevronDown, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check } from 'lucide-react';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check, ArrowRight } from 'lucide-react';
 import { addDays } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -196,6 +196,11 @@ export default function Pomodoro() {
   const [remainingMs, setRemainingMs] = useState(PRESETS.classic.work * 1000);
   const intervalStartRef = useRef<number | null>(null);
   const tickRef = useRef<number | null>(null);
+  const activeStartedAtRef = useRef<number | null>(null);
+  const accumulatedMsRef = useRef(0);
+  const phaseCategoryRef = useRef<Category | null>(null);
+  const phaseTaskIdRef = useRef<string | null>(null);
+  const completionGuardRef = useRef(false);
 
   const [viewDate, setViewDate] = useState<Date>(new Date());
   const [sessions, setSessions] = useState<PomoSession[]>([]);
@@ -491,6 +496,15 @@ export default function Pomodoro() {
               <Button onClick={reset} variant="outline">
                 <RotateCcw className="h-4 w-4 mr-1" /> Reset
               </Button>
+              <Button
+                onClick={skipPhase}
+                variant="outline"
+                size="icon"
+                aria-label={mode === 'break' ? 'Skip to focus' : 'Skip to break'}
+                title={mode === 'break' ? 'Skip to focus' : 'Skip to break'}
+              >
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </div>
           </CardContent>
         </Card>
@@ -526,7 +540,7 @@ export default function Pomodoro() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="min-h-[360px] flex flex-col items-center justify-center">
             <DayRing sessions={daySessions} dateStr={viewDateStr} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
