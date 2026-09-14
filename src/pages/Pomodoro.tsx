@@ -423,6 +423,7 @@ export default function Pomodoro() {
   };
 
   const start = () => {
+    const startingMode = mode === 'idle' ? 'work' : mode;
     if (mode === 'idle') {
       if (!selectedTaskId) {
         toast({ title: 'Pick a task', description: 'Select a task to focus on.', variant: 'destructive' });
@@ -434,8 +435,8 @@ export default function Pomodoro() {
     const now = Date.now();
     if (!phaseStartedAtRef.current) phaseStartedAtRef.current = now;
     activeStartedAtRef.current = now;
-    phaseCategoryRef.current = mode === 'break' ? 'break' : (selectedTask?.priority || 'low');
-    phaseTaskIdRef.current = mode === 'break' ? null : selectedTaskId;
+    phaseCategoryRef.current = startingMode === 'break' ? 'break' : (selectedTask?.priority || 'low');
+    phaseTaskIdRef.current = startingMode === 'break' ? null : selectedTaskId;
     intervalStartRef.current = Date.now();
     setRunning(true);
   };
