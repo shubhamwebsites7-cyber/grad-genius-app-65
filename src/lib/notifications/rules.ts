@@ -25,7 +25,7 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
       id: 'morning-plan',
       category: 'morning',
       title: `Good morning, ${name}`,
-      body: "You haven't planned your day yet. Add a few tasks to get started.",
+      body: 'Aaj kya-kya karna hai? 2-3 kaam likh le, phir aaram se shuru kar.',
     };
   }
 
@@ -34,8 +34,8 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
     return {
       id: 'todo-empty',
       category: 'todo',
-      title: 'Your task list is empty',
-      body: 'Add your first task today.',
+      title: 'Aaj ka plan?',
+      body: 'Aaj ke kaam abhi add nahi kiye. Jo zaroori hai, woh likh le.',
     };
   }
 
@@ -44,8 +44,8 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
     return {
       id: 'todo-all-done',
       category: 'motivational',
-      title: 'All tasks complete',
-      body: `You completed all planned tasks today, ${name}. Excellent work.`,
+      title: 'Badhiya kaam!',
+      body: 'Aaj ka saara kaam nipta diya. Ab thoda aaram bhi kar le.',
     };
   }
 
@@ -54,8 +54,8 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
     return {
       id: 'todo-inactive',
       category: 'todo',
-      title: 'Get the first one done',
-      body: `You planned ${ctx.todosTotal} task${ctx.todosTotal === 1 ? '' : 's'} today and none are completed yet. Let's finish the first one.`,
+      title: 'Shuruaat karte hain',
+      body: 'Kaam toh likh liye, ab ek chhota sa task nipta le. Shuru karna hi main hai.',
     };
   }
 
@@ -64,8 +64,8 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
     return {
       id: 'todo-progress',
       category: 'motivational',
-      title: 'Great progress',
-      body: `You completed ${ctx.todosCompleted} of ${ctx.todosTotal} tasks today. Keep going.`,
+      title: 'Achha chal raha hai',
+      body: `Aaj ke ${ctx.todosTotal} mein se ${ctx.todosCompleted} kaam ho gaye. Baaki bhi dheere-dheere kar lena.`,
     };
   }
 
@@ -74,8 +74,8 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
     return {
       id: 'goal-reminder',
       category: 'motivational',
-      title: 'Keep going',
-      body: 'Small daily progress creates big results.',
+      title: 'Goals check',
+      body: 'Aaj ke tasks ho gaye, ab apne goals ke liye bhi thoda time nikaal lena.',
     };
   }
 
@@ -85,6 +85,6 @@ export function pickSmartMessage(ctx: SmartContext): SmartMessage | null {
 export const POMODORO_COMPLETE_MESSAGE: SmartMessage = {
   id: 'pomodoro-complete',
   category: 'pomodoro',
-  title: 'Pomodoro complete',
-  body: 'Take a short break and continue when ready.',
+  title: 'Break time',
+  body: 'Timer khatam ho gaya. Thoda paani pee le, phir mann ho toh agla session shuru kar.',
 };
