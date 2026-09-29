@@ -411,13 +411,13 @@ export default function Pomodoro() {
       setRemainingMs(PRESETS[preset].break * 1000);
       toast({ title: 'Focus complete', description: 'Time for a break!' });
       playFocusCompleteAlert();
-      notifyPomodoroComplete();
+      void notifyPomodoroComplete(user?.id);
     } else {
       setMode('idle');
       setRemainingMs(PRESETS[preset].work * 1000);
       toast({ title: 'Break done', description: 'Ready for next pomodoro.' });
       playBreakCompleteAlert();
-      notifyPomodoroComplete();
+      void notifyPomodoroComplete(user?.id);
     }
     completionGuardRef.current = false;
   };

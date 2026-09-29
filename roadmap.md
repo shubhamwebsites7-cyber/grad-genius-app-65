@@ -9,3 +9,4 @@
 - [x] Widen leaderboard, admin tasks, and settings pages
 - [x] Update smart notifications to friendly Hindi/Hinglish copy
 - [x] Change the second Pomodoro preset to 50/10
+- [x] Fix account-specific smart reminder scheduling and add a user-triggered notification permission prompt
