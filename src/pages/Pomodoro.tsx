@@ -38,7 +38,7 @@ interface PomoSession {
 
 const PRESETS = {
   classic: { work: 25 * 60, break: 5 * 60, label: '25 / 5' },
-  long: { work: 45 * 60, break: 15 * 60, label: '45 / 15' },
+  long: { work: 50 * 60, break: 10 * 60, label: '50 / 10' },
 } as const;
 type PresetKey = keyof typeof PRESETS;
 

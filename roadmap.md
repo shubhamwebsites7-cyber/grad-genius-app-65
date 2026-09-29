@@ -6,3 +6,6 @@
 - [x] Validate build and runtime
 - [x] Complete all pending work automatically without confirmation prompts
 - [x] Add Pomodoro skip control, partial session tracking, and centered timeline ring
+- [x] Widen leaderboard, admin tasks, and settings pages
+- [x] Update smart notifications to friendly Hindi/Hinglish copy
+- [x] Change the second Pomodoro preset to 50/10

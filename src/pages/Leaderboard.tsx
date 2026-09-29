@@ -41,7 +41,7 @@ export default function Leaderboard() {
   useEffect(() => { void load(); }, [load]);
 
   return (
-    <div className="min-h-screen bg-background p-3 sm:p-6 max-w-3xl mx-auto pb-20">
+    <div className="min-h-screen bg-background p-3 sm:p-6 max-w-6xl mx-auto pb-20">
       <div className="flex items-start justify-between gap-3 mb-5">
         <div>
           <div className="flex items-center gap-2 mb-1">

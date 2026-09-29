@@ -41,7 +41,7 @@ export default function AdminTasks() {
   }, {});
 
   return (
-    <div className="min-h-screen bg-background p-3 sm:p-6 max-w-4xl mx-auto pb-20">
+    <div className="min-h-screen bg-background p-3 sm:p-6 max-w-6xl mx-auto pb-20">
       <div className="flex items-start justify-between gap-3 mb-5">
         <div>
           <div className="flex items-center gap-2 mb-1"><ShieldCheck className="h-5 w-5 text-primary" /><h1 className="text-2xl font-bold">Today’s tasks</h1></div>

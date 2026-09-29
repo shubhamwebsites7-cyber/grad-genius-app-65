@@ -107,7 +107,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-screen bg-background p-2 sm:p-4 max-w-3xl mx-auto pb-20">
+    <div className="min-h-screen bg-background p-2 sm:p-4 max-w-6xl mx-auto pb-20">
       <div className="mb-4 sm:mb-6">
         <h1 className="text-2xl sm:text-3xl font-bold">Settings</h1>
         <p className="text-muted-foreground text-sm">Manage your profile and notification preferences</p>
