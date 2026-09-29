@@ -18,24 +18,40 @@ export const DEFAULT_SETTINGS: NotificationSettings = {
 
 const LS_KEY = 'goalgrip.notificationSettings';
 
-export function loadLocalSettings(): NotificationSettings {
+function scopedKey(key: string, userId?: string) {
+  return userId ? `${key}.${userId}` : key;
+}
+
+export function loadLocalSettings(userId?: string): NotificationSettings {
   try {
-    const raw = localStorage.getItem(LS_KEY);
+    const raw = localStorage.getItem(scopedKey(LS_KEY, userId)) || (userId ? localStorage.getItem(LS_KEY) : null);
     if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
   } catch {}
   return DEFAULT_SETTINGS;
 }
 
-export function saveLocalSettings(s: NotificationSettings) {
-  localStorage.setItem(LS_KEY, JSON.stringify(s));
+export function saveLocalSettings(userId: string | undefined, s: NotificationSettings) {
+  try {
+    localStorage.setItem(scopedKey(LS_KEY, userId), JSON.stringify(s));
+  } catch (error) {
+    console.error('Could not save notification preferences locally.', error);
+  }
 }
 
 export async function ensurePermission(): Promise<boolean> {
   if (typeof Notification === 'undefined') return false;
   if (Notification.permission === 'granted') return true;
   if (Notification.permission === 'denied') return false;
-  const res = await Notification.requestPermission();
-  return res === 'granted';
+  try {
+    const res = await Notification.requestPermission();
+    if (res === 'granted' && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('goalgrip:notifications-permission-changed'));
+    }
+    return res === 'granted';
+  } catch (error) {
+    console.error('Notification permission could not be requested.', error);
+    return false;
+  }
 }
 
 function isCategoryEnabled(s: NotificationSettings, cat: NotificationCategory) {
@@ -43,27 +59,37 @@ function isCategoryEnabled(s: NotificationSettings, cat: NotificationCategory) {
   return s[cat];
 }
 
-async function show(msg: SmartMessage) {
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+async function show(msg: SmartMessage): Promise<boolean> {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
   try {
     if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready;
-      await reg.showNotification(msg.title, {
-        body: msg.body,
-        tag: msg.id,
-        icon: '/pwa-192x192.png',
-        badge: '/pwa-192x192.png',
-        data: { url: '/dashboard/todo', category: msg.category },
-      });
-      return;
+      const registration = await navigator.serviceWorker.getRegistration();
+      if (registration) {
+        await registration.showNotification(msg.title, {
+          body: msg.body,
+          tag: msg.id,
+          icon: '/pwa-192x192.png',
+          badge: '/pwa-192x192.png',
+          data: { url: '/dashboard/todo', category: msg.category },
+        });
+        return true;
+      }
     }
-  } catch {}
-  new Notification(msg.title, { body: msg.body, icon: '/pwa-192x192.png', tag: msg.id });
+  } catch (error) {
+    console.warn('Service worker notification failed; trying browser notification.', error);
+  }
+  try {
+    new Notification(msg.title, { body: msg.body, icon: '/pwa-192x192.png', tag: msg.id });
+    return true;
+  } catch (error) {
+    console.error('Could not display notification.', error);
+    return false;
+  }
 }
 
 /** Called from Pomodoro page when a focus session ends. */
-export async function notifyPomodoroComplete() {
-  const s = loadLocalSettings();
+export async function notifyPomodoroComplete(userId?: string) {
+  const s = loadLocalSettings(userId);
   if (!isCategoryEnabled(s, 'pomodoro')) return;
   if (!(await ensurePermission())) return;
   await show(POMODORO_COMPLETE_MESSAGE);
@@ -78,52 +104,76 @@ export interface SmartContextProvider {
   }>;
 }
 
-let timer: number | null = null;
 const SHOWN_KEY = 'goalgrip.notificationShown';
 
-function hasShownToday(id: string) {
+function localDateKey() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function hasShownToday(userId: string, id: string) {
   try {
-    const raw = localStorage.getItem(SHOWN_KEY);
+    const raw = localStorage.getItem(scopedKey(SHOWN_KEY, userId));
     const map = raw ? JSON.parse(raw) : {};
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDateKey();
     return map[today]?.includes(id);
   } catch { return false; }
 }
 
-function markShownToday(id: string) {
+function markShownToday(userId: string, id: string) {
   try {
-    const raw = localStorage.getItem(SHOWN_KEY);
+    const key = scopedKey(SHOWN_KEY, userId);
+    const raw = localStorage.getItem(key);
     const map = raw ? JSON.parse(raw) : {};
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDateKey();
     map[today] = Array.from(new Set([...(map[today] || []), id]));
     // prune old keys
     Object.keys(map).filter((k) => k !== today).forEach((k) => delete map[k]);
-    localStorage.setItem(SHOWN_KEY, JSON.stringify(map));
-  } catch {}
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch (error) {
+    console.error('Could not save notification delivery state.', error);
+  }
 }
 
-/** Starts background reminder loop. Idempotent. */
-export function startSmartReminders(getContext: SmartContextProvider) {
-  if (timer) return;
+/** Runs reminders for one signed-in account while the app is open. */
+export function startSmartReminders(getContext: SmartContextProvider, userId: string): () => void {
+  let disposed = false;
+  let running = false;
   const run = async () => {
+    if (disposed || running) return;
+    running = true;
     try {
-      const s = loadLocalSettings();
+      const s = loadLocalSettings(userId);
       if (!s.enable_all) return;
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
       const ctx = await getContext();
       const msg = pickSmartMessage({ ...ctx, hour: new Date().getHours() });
       if (!msg) return;
       if (!isCategoryEnabled(s, msg.category)) return;
-      if (hasShownToday(msg.id)) return;
-      await show(msg);
-      markShownToday(msg.id);
-    } catch {}
+      if (hasShownToday(userId, msg.id)) return;
+      if (await show(msg)) markShownToday(userId, msg.id);
+    } catch (error) {
+      console.error('Smart reminder check failed.', error);
+    } finally {
+      running = false;
+    }
   };
-  // Run shortly after startup, then every 2 hours
-  window.setTimeout(run, 15_000);
-  timer = window.setInterval(run, 2 * 60 * 60 * 1000);
-}
-
-export function stopSmartReminders() {
-  if (timer) { window.clearInterval(timer); timer = null; }
+  const initialTimeout = window.setTimeout(run, 15_000);
+  const interval = window.setInterval(run, 2 * 60 * 60 * 1000);
+  const runWhenVisible = () => {
+    if (document.visibilityState === 'visible') void run();
+  };
+  window.addEventListener('focus', runWhenVisible);
+  document.addEventListener('visibilitychange', runWhenVisible);
+  window.addEventListener('goalgrip:notifications-permission-changed', runWhenVisible);
+  return () => {
+    disposed = true;
+    window.clearTimeout(initialTimeout);
+    window.clearInterval(interval);
+    window.removeEventListener('focus', runWhenVisible);
+    document.removeEventListener('visibilitychange', runWhenVisible);
+    window.removeEventListener('goalgrip:notifications-permission-changed', runWhenVisible);
+  };
 }

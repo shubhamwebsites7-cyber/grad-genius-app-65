@@ -19,9 +19,10 @@ import {
 
 export default function Settings() {
   const { user } = useAuth();
-  const [settings, setSettings] = useState<NotificationSettings>(() => loadLocalSettings());
+  const [settings, setSettings] = useState<NotificationSettings>(() => loadLocalSettings(user?.id));
+  const notificationSupported = typeof Notification !== 'undefined';
   const [permission, setPermission] = useState<NotificationPermission>(
-    typeof Notification !== 'undefined' ? Notification.permission : 'denied'
+    notificationSupported ? Notification.permission : 'denied'
   );
   const [profileName, setProfileName] = useState('');
   const [profileEmail, setProfileEmail] = useState('');
@@ -60,12 +61,17 @@ export default function Settings() {
   // Load remote settings
   useEffect(() => {
     if (!user) return;
+    setSettings(loadLocalSettings(user.id));
     (async () => {
-      const { data } = await (supabase as any)
+      const { data, error } = await supabase
         .from('notification_settings')
-        .select('*')
+        .select('enable_all,morning,todo,pomodoro,motivational')
         .eq('user_id', user.id)
         .maybeSingle();
+      if (error) {
+        console.error('Could not load notification preferences.', error);
+        return;
+      }
       if (data) {
         const remote: NotificationSettings = {
           enable_all: data.enable_all,
@@ -75,19 +81,20 @@ export default function Settings() {
           motivational: data.motivational,
         };
         setSettings(remote);
-        saveLocalSettings(remote);
+        saveLocalSettings(user.id, remote);
       }
     })();
   }, [user]);
 
   const persist = async (next: NotificationSettings) => {
     setSettings(next);
-    saveLocalSettings(next);
+    saveLocalSettings(user?.id, next);
     if (!user) return;
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from('notification_settings')
       .upsert({ user_id: user.id, ...next }, { onConflict: 'user_id' });
     if (error) {
+      console.error('Could not save notification preferences.', error);
       toast({ title: 'Error', description: 'Could not save settings', variant: 'destructive' });
     }
   };
@@ -97,6 +104,10 @@ export default function Settings() {
   };
 
   const requestPerm = async () => {
+    if (!notificationSupported) {
+      toast({ title: 'Notifications unavailable', description: 'This browser does not support notifications.', variant: 'destructive' });
+      return;
+    }
     const ok = await ensurePermission();
     setPermission(Notification.permission);
     toast({
@@ -164,9 +175,15 @@ export default function Settings() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={requestPerm} disabled={permission === 'granted'}>
-            {permission === 'granted' ? 'Allowed' : 'Enable notifications'}
+          <Button onClick={requestPerm} disabled={permission === 'granted' || permission === 'denied'}>
+            {permission === 'granted' ? 'Allowed' : permission === 'denied' ? 'Blocked in browser' : 'Enable notifications'}
           </Button>
+          {permission === 'denied' && (
+            <p className="mt-2 text-sm text-muted-foreground">Allow notifications for this site in your browser settings, then reload the app.</p>
+          )}
+          {!notificationSupported && (
+            <p className="mt-2 text-sm text-muted-foreground">This browser does not support notifications.</p>
+          )}
         </CardContent>
       </Card>
 

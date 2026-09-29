@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Download, CheckSquare, Target, Timer, Trophy, ShieldCheck, Settings as SettingsIcon, LogOut, LogIn } from 'lucide-react';
+import { Download, CheckSquare, Target, Timer, Trophy, ShieldCheck, Settings as SettingsIcon, LogOut, LogIn, Bell, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/useAuth';
@@ -13,6 +13,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSmartNotifications } from '@/hooks/useSmartNotifications';
 import { supabase } from '@/integrations/supabase/client';
+import { ensurePermission } from '@/lib/notifications/scheduler';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +31,59 @@ export function Layout() {
   const navigate = useNavigate();
   useSmartNotifications();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [permissionState, setPermissionState] = useState<NotificationPermission>(
+    typeof Notification !== 'undefined' ? Notification.permission : 'denied',
+  );
+  const [permissionPromptDismissed, setPermissionPromptDismissed] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      setPermissionPromptDismissed(false);
+      return;
+    }
+    setPermissionPromptDismissed(localStorage.getItem(`goalgrip.notificationPromptDismissed.${user.id}`) === 'true');
+  }, [user?.id]);
+
+  useEffect(() => {
+    const refreshPermission = () => {
+      if (typeof Notification !== 'undefined') setPermissionState(Notification.permission);
+    };
+    window.addEventListener('focus', refreshPermission);
+    return () => window.removeEventListener('focus', refreshPermission);
+  }, []);
+
+  const askForNotifications = async () => {
+    const allowed = await ensurePermission();
+    setPermissionState(typeof Notification !== 'undefined' ? Notification.permission : 'denied');
+    toast({
+      title: allowed ? 'Notifications enabled' : 'Permission not enabled',
+      description: allowed ? 'Smart reminders are ready for this account.' : 'You can enable notifications in Settings or your browser site settings.',
+      variant: allowed ? 'default' : 'destructive',
+    });
+  };
+
+  const dismissNotificationPrompt = () => {
+    if (user) localStorage.setItem(`goalgrip.notificationPromptDismissed.${user.id}`, 'true');
+    setPermissionPromptDismissed(true);
+  };
+
+  const NotificationPrompt = user && permissionState === 'default' && !permissionPromptDismissed ? (
+    <div role="status" className="mx-auto mb-4 flex w-full max-w-6xl items-center justify-between gap-3 border-b bg-card p-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <Bell className="h-5 w-5 shrink-0 text-primary" />
+        <div className="min-w-0">
+          <p className="text-sm font-medium">Turn on reminders?</p>
+          <p className="text-xs text-muted-foreground">Allow browser notifications for your daily task and focus reminders.</p>
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-1">
+        <Button size="sm" onClick={askForNotifications}>Enable</Button>
+        <Button variant="ghost" size="icon" aria-label="Not now" onClick={dismissNotificationPrompt}>
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+    </div>
+  ) : null;
 
   useEffect(() => {
     if (!user) {
@@ -133,6 +187,7 @@ export function Layout() {
       <div className="min-h-screen bg-background flex flex-col">
         {Header}
         <main className="flex-1 pb-20">
+          {NotificationPrompt}
           <Outlet />
         </main>
         <footer className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
@@ -158,6 +213,7 @@ export function Layout() {
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <main className="flex-1 pb-4">
+            {NotificationPrompt}
             <Outlet />
           </main>
         </div>
