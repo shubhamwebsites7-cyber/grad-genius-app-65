@@ -124,6 +124,8 @@ self.addEventListener('push', (event) => {
       icon: '/pwa-192x192.png',
       badge: '/pwa-192x192.png',
       tag: payload.tag || 'goalgrip',
+      requireInteraction: true,
+      actions: [{ action: 'ok', title: 'OK' }],
       data: { url: payload.url },
     })
   );
@@ -131,6 +133,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  if (event.action === 'ok') return;
   const url = (event.notification.data && event.notification.data.url) || '/dashboard/todo';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {

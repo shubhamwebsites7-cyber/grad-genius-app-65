@@ -10,3 +10,5 @@
 - [x] Update smart notifications to friendly Hindi/Hinglish copy
 - [x] Change the second Pomodoro preset to 50/10
 - [x] Fix account-specific smart reminder scheduling and add a user-triggered notification permission prompt
+- [x] Add per-user English/Hindi notifications with event messages and an OK action
+- [x] Refine Pomodoro analytics bars and add a repeating, user-stoppable completion alarm
