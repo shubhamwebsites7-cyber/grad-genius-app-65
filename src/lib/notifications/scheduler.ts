@@ -1,4 +1,4 @@
-import { pickSmartMessage, POMODORO_COMPLETE_MESSAGE, type SmartMessage, type NotificationCategory } from './rules';
+import { getEventMessage, pickSmartMessage, type NotificationEvent, type NotificationLanguage, type SmartMessage, type NotificationCategory } from './rules';
 
 export interface NotificationSettings {
   enable_all: boolean;
@@ -6,6 +6,7 @@ export interface NotificationSettings {
   todo: boolean;
   pomodoro: boolean;
   motivational: boolean;
+  language: NotificationLanguage;
 }
 
 export const DEFAULT_SETTINGS: NotificationSettings = {
@@ -14,6 +15,7 @@ export const DEFAULT_SETTINGS: NotificationSettings = {
   todo: true,
   pomodoro: true,
   motivational: true,
+  language: 'english',
 };
 
 const LS_KEY = 'goalgrip.notificationSettings';
@@ -71,6 +73,8 @@ async function show(msg: SmartMessage): Promise<boolean> {
           icon: '/pwa-192x192.png',
           badge: '/pwa-192x192.png',
           data: { url: '/dashboard/todo', category: msg.category },
+          requireInteraction: true,
+          actions: [{ action: 'ok', title: 'OK' }],
         });
         return true;
       }
@@ -79,7 +83,7 @@ async function show(msg: SmartMessage): Promise<boolean> {
     console.warn('Service worker notification failed; trying browser notification.', error);
   }
   try {
-    new Notification(msg.title, { body: msg.body, icon: '/pwa-192x192.png', tag: msg.id });
+    new Notification(msg.title, { body: msg.body, icon: '/pwa-192x192.png', tag: msg.id, requireInteraction: true });
     return true;
   } catch (error) {
     console.error('Could not display notification.', error);
@@ -88,11 +92,16 @@ async function show(msg: SmartMessage): Promise<boolean> {
 }
 
 /** Called from Pomodoro page when a focus session ends. */
-export async function notifyPomodoroComplete(userId?: string) {
+export async function notifyEvent(event: NotificationEvent, userId?: string) {
   const s = loadLocalSettings(userId);
-  if (!isCategoryEnabled(s, 'pomodoro')) return;
-  if (!(await ensurePermission())) return;
-  await show(POMODORO_COMPLETE_MESSAGE);
+  const msg = getEventMessage(event, s.language);
+  if (!isCategoryEnabled(s, msg.category)) return;
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  await show(msg);
+}
+
+export async function notifyPomodoroComplete(userId?: string) {
+  await notifyEvent('pomodoro-complete', userId);
 }
 
 export interface SmartContextProvider {
@@ -149,7 +158,7 @@ export function startSmartReminders(getContext: SmartContextProvider, userId: st
       if (!s.enable_all) return;
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
       const ctx = await getContext();
-      const msg = pickSmartMessage({ ...ctx, hour: new Date().getHours() });
+      const msg = pickSmartMessage({ ...ctx, hour: new Date().getHours() }, s.language);
       if (!msg) return;
       if (!isCategoryEnabled(s, msg.category)) return;
       if (hasShownToday(userId, msg.id)) return;

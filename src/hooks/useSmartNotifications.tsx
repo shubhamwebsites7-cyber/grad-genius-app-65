@@ -15,7 +15,7 @@ export function useSmartNotifications() {
     const startForUser = async () => {
       const { data: settingsRow, error: settingsError } = await supabase
         .from('notification_settings')
-        .select('enable_all,morning,todo,pomodoro,motivational')
+        .select('enable_all,morning,todo,pomodoro,motivational,language')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -30,6 +30,7 @@ export function useSmartNotifications() {
           todo: settingsRow.todo,
           pomodoro: settingsRow.pomodoro,
           motivational: settingsRow.motivational,
+          language: settingsRow.language === 'hindi' ? 'hindi' : 'english',
         };
       } else {
         const { error } = await supabase.from('notification_settings').upsert(
