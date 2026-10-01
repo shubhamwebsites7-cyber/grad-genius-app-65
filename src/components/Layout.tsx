@@ -68,7 +68,7 @@ export function Layout() {
   };
 
   const NotificationPrompt = user && permissionState === 'default' && !permissionPromptDismissed ? (
-    <div role="status" className="mx-auto mb-4 flex w-full max-w-6xl items-center justify-between gap-3 border-b bg-card p-3">
+      <div role="status" className="mx-auto mb-4 flex w-full max-w-6xl items-center justify-between gap-3 border-b bg-card p-3">
       <div className="flex min-w-0 items-center gap-3">
         <Bell className="h-5 w-5 shrink-0 text-primary" />
         <div className="min-w-0">
