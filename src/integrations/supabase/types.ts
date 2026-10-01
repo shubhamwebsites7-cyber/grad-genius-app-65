@@ -78,6 +78,7 @@ export type Database = {
         Row: {
           created_at: string
           enable_all: boolean
+          language: string
           morning: boolean
           motivational: boolean
           pomodoro: boolean
@@ -88,6 +89,7 @@ export type Database = {
         Insert: {
           created_at?: string
           enable_all?: boolean
+          language?: string
           morning?: boolean
           motivational?: boolean
           pomodoro?: boolean
@@ -98,6 +100,7 @@ export type Database = {
         Update: {
           created_at?: string
           enable_all?: boolean
+          language?: string
           morning?: boolean
           motivational?: boolean
           pomodoro?: boolean

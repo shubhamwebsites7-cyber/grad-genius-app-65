@@ -65,7 +65,7 @@ export default function Settings() {
     (async () => {
       const { data, error } = await supabase
         .from('notification_settings')
-        .select('enable_all,morning,todo,pomodoro,motivational')
+        .select('enable_all,morning,todo,pomodoro,motivational,language')
         .eq('user_id', user.id)
         .maybeSingle();
       if (error) {
@@ -79,6 +79,7 @@ export default function Settings() {
           todo: data.todo,
           pomodoro: data.pomodoro,
           motivational: data.motivational,
+          language: data.language === 'hindi' ? 'hindi' : 'english',
         };
         setSettings(remote);
         saveLocalSettings(user.id, remote);
@@ -101,6 +102,10 @@ export default function Settings() {
 
   const update = (key: keyof NotificationSettings, value: boolean) => {
     persist({ ...settings, [key]: value });
+  };
+
+  const updateLanguage = (language: NotificationSettings['language']) => {
+    void persist({ ...settings, language });
   };
 
   const requestPerm = async () => {
@@ -193,6 +198,18 @@ export default function Settings() {
           <CardDescription>Each can be toggled independently</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex flex-col gap-2 border-b pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="text-sm font-medium">Notification language</div>
+              <div className="text-xs text-muted-foreground">Choose the language for reminders and activity messages</div>
+            </div>
+            <Tabs value={settings.language} onValueChange={(value) => updateLanguage(value as NotificationSettings['language'])}>
+              <TabsList className="grid w-full grid-cols-2 sm:w-56">
+                <TabsTrigger value="english">English</TabsTrigger>
+                <TabsTrigger value="hindi">Hindi</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
           {[
             { key: 'enable_all', label: 'Enable all notifications', desc: 'Master switch' },
             { key: 'morning', label: 'Morning reminder', desc: 'Plan your day' },

@@ -5,15 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check, ArrowRight } from 'lucide-react';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check, ArrowRight, VolumeX } from 'lucide-react';
 import { addDays } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Legend, Tooltip, CartesianGrid } from 'recharts';
-import { notifyPomodoroComplete } from '@/lib/notifications/scheduler';
-import { playFocusCompleteAlert, playBreakCompleteAlert } from '@/lib/notifications/alert';
+import { notifyEvent } from '@/lib/notifications/scheduler';
+import { playFocusCompleteAlert, playBreakCompleteAlert, stopCompletionAlert } from '@/lib/notifications/alert';
 
 type Priority = 'high' | 'medium' | 'low';
 type Category = Priority | 'break';
@@ -193,6 +192,7 @@ export default function Pomodoro() {
   const [preset, setPreset] = useState<PresetKey>('classic');
   const [mode, setMode] = useState<'work' | 'break' | 'idle'>('idle');
   const [running, setRunning] = useState(false);
+  const [alarmRinging, setAlarmRinging] = useState(false);
   const [remainingMs, setRemainingMs] = useState(PRESETS.classic.work * 1000);
   const intervalStartRef = useRef<number | null>(null);
   const tickRef = useRef<number | null>(null);
@@ -411,18 +411,22 @@ export default function Pomodoro() {
       setRemainingMs(PRESETS[preset].break * 1000);
       toast({ title: 'Focus complete', description: 'Time for a break!' });
       playFocusCompleteAlert();
-      void notifyPomodoroComplete(user?.id);
+      setAlarmRinging(true);
+      void notifyEvent('pomodoro-complete', user?.id);
     } else {
       setMode('idle');
       setRemainingMs(PRESETS[preset].work * 1000);
       toast({ title: 'Break done', description: 'Ready for next pomodoro.' });
       playBreakCompleteAlert();
-      void notifyPomodoroComplete(user?.id);
+      setAlarmRinging(true);
+      void notifyEvent('break-complete', user?.id);
     }
     completionGuardRef.current = false;
   };
 
   const start = () => {
+    stopCompletionAlert();
+    setAlarmRinging(false);
     const startingMode = mode === 'idle' ? 'work' : mode;
     if (mode === 'idle') {
       if (!selectedTaskId) {
@@ -439,6 +443,7 @@ export default function Pomodoro() {
     phaseTaskIdRef.current = startingMode === 'break' ? null : selectedTaskId;
     intervalStartRef.current = Date.now();
     setRunning(true);
+    void notifyEvent('focus-started', user?.id);
   };
   const pause = () => {
     if (activeStartedAtRef.current) {
@@ -469,6 +474,8 @@ export default function Pomodoro() {
   useEffect(() => {
     if (mode === 'idle') setRemainingMs(PRESETS[preset].work * 1000);
   }, [preset, mode]);
+
+  useEffect(() => () => stopCompletionAlert(), []);
 
   const completeSelectedTask = async () => {
     if (!selectedTask) return;
@@ -545,7 +552,7 @@ export default function Pomodoro() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="classic">25 min work / 5 min break</SelectItem>
-                  <SelectItem value="long">45 min work / 15 min break</SelectItem>
+                  <SelectItem value="long">50 min work / 10 min break</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -575,6 +582,15 @@ export default function Pomodoro() {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>
+            {alarmRinging && (
+              <Button
+                onClick={() => { stopCompletionAlert(); setAlarmRinging(false); }}
+                variant="destructive"
+                className="mx-auto flex"
+              >
+                <VolumeX className="mr-2 h-4 w-4" /> Stop alarm
+              </Button>
+            )}
           </CardContent>
         </Card>
 
@@ -650,27 +666,28 @@ export default function Pomodoro() {
         </CardHeader>
         <CardContent className="px-2 sm:px-6">
           <div className="overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none">
-            <div style={{ minWidth: `${Math.max(500, weekData.length * 38)}px` }} className="h-72">
+            <div style={{ minWidth: `${Math.max(520, weekData.length * 54)}px` }} className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weekData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }} barCategoryGap="35%">
+                <BarChart data={weekData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }} barCategoryGap="22%">
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={0} height={30} />
                   <YAxis
-                    domain={[0, 24]}
-                    ticks={[0, 4, 8, 12, 16, 20, 24]}
+                    domain={[0, 15]}
+                    ticks={[0, 3, 6, 9, 12, 15]}
                     tick={{ fontSize: 11 }}
                     label={{ value: 'hrs', angle: -90, position: 'insideLeft', fontSize: 11 }}
                   />
                   <Tooltip
+                    cursor={false}
                     contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }}
                     labelStyle={{ color: 'hsl(var(--foreground))' }}
                     formatter={(v: number, name: string) => [`${Number(v).toFixed(2)}h`, name]}
                   />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Bar dataKey="high" stackId="a" fill={CATEGORY_COLOR.high} maxBarSize={24} />
-                  <Bar dataKey="medium" stackId="a" fill={CATEGORY_COLOR.medium} maxBarSize={24} />
-                  <Bar dataKey="low" stackId="a" fill={CATEGORY_COLOR.low} maxBarSize={24} />
-                  <Bar dataKey="break" stackId="a" fill={CATEGORY_COLOR.break} maxBarSize={24} />
+                  <Bar dataKey="high" stackId="a" fill={CATEGORY_COLOR.high} maxBarSize={40} />
+                  <Bar dataKey="medium" stackId="a" fill={CATEGORY_COLOR.medium} maxBarSize={40} />
+                  <Bar dataKey="low" stackId="a" fill={CATEGORY_COLOR.low} maxBarSize={40} />
+                  <Bar dataKey="break" stackId="a" fill={CATEGORY_COLOR.break} maxBarSize={40} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

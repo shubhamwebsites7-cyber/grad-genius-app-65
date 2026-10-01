@@ -2,6 +2,7 @@
 // Safe on browsers without WebAudio or Vibration API.
 
 let audioCtx: AudioContext | null = null;
+let alarmInterval: number | null = null;
 
 function getCtx(): AudioContext | null {
   try {
@@ -41,20 +42,42 @@ function vibrate(pattern: number | number[]) {
   } catch {}
 }
 
+function stopCurrentAlarm() {
+  if (alarmInterval !== null) {
+    window.clearInterval(alarmInterval);
+    alarmInterval = null;
+  }
+  try {
+    navigator.vibrate?.(0);
+  } catch {}
+}
+
+function startRepeatingAlarm(playPattern: () => void) {
+  stopCurrentAlarm();
+  playPattern();
+  alarmInterval = window.setInterval(playPattern, 1500);
+}
+
+export function stopCompletionAlert() {
+  stopCurrentAlarm();
+}
+
 /** Cheerful ascending chime + vibration buzz when focus completes. */
 export function playFocusCompleteAlert() {
-  // Ascending arpeggio C5 -> E5 -> G5
-  playTone(523.25, 0, 0.25);
-  playTone(659.25, 0.22, 0.25);
-  playTone(783.99, 0.44, 0.45);
-  vibrate([300, 120, 300, 120, 500]);
+  startRepeatingAlarm(() => {
+    playTone(523.25, 0, 0.25);
+    playTone(659.25, 0.22, 0.25);
+    playTone(783.99, 0.44, 0.45);
+    vibrate([300, 120, 300, 120, 500]);
+  });
 }
 
 /** Mellow descending chime + short vibration when break completes. */
 export function playBreakCompleteAlert() {
-  // Descending G5 -> E5 -> C5
-  playTone(783.99, 0, 0.22);
-  playTone(659.25, 0.2, 0.22);
-  playTone(523.25, 0.4, 0.4);
-  vibrate([200, 100, 200]);
+  startRepeatingAlarm(() => {
+    playTone(783.99, 0, 0.22);
+    playTone(659.25, 0.2, 0.22);
+    playTone(523.25, 0.4, 0.4);
+    vibrate([200, 100, 200]);
+  });
 }

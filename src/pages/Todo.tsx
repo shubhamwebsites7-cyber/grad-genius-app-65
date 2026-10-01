@@ -13,6 +13,7 @@ import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'rec
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { notifyEvent } from '@/lib/notifications/scheduler';
 
 interface Task {
   id: string;
@@ -246,6 +247,7 @@ export default function Todo() {
         title: "Success",
         description: "Task added successfully",
       });
+      void notifyEvent('task-added', user.id);
     } catch (error) {
       console.error('Error adding task:', error);
       toast({
@@ -270,6 +272,7 @@ export default function Todo() {
       ));
 
       fetchProgressData(); // Refresh progress data
+      if (completed && user) void notifyEvent('task-completed', user.id);
     } catch (error) {
       console.error('Error updating task:', error);
       toast({
