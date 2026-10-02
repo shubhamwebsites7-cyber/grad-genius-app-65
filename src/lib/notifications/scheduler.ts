@@ -77,7 +77,7 @@ async function show(msg: SmartMessage): Promise<boolean> {
     if ('serviceWorker' in navigator) {
       const registration = await navigator.serviceWorker.getRegistration();
       if (registration) {
-        await registration.showNotification(msg.title, {
+        const options = {
           body: msg.body,
           tag: msg.id,
           icon: '/pwa-192x192.png',
@@ -85,7 +85,8 @@ async function show(msg: SmartMessage): Promise<boolean> {
           data: { url: '/dashboard/todo', category: msg.category },
           requireInteraction: true,
           actions: [{ action: 'ok', title: 'OK' }],
-        });
+        } as NotificationOptions;
+        await registration.showNotification(msg.title, options);
         return true;
       }
     }
