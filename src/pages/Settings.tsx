@@ -10,12 +10,21 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
 import {
-  DEFAULT_SETTINGS,
   loadLocalSettings,
   saveLocalSettings,
   ensurePermission,
   type NotificationSettings,
 } from '@/lib/notifications/scheduler';
+
+type NotificationToggleKey = Exclude<keyof NotificationSettings, 'language'>;
+
+const notificationRows: Array<{ key: NotificationToggleKey; label: string; desc: string }> = [
+  { key: 'enable_all', label: 'Enable all notifications', desc: 'Master switch' },
+  { key: 'morning', label: 'Morning reminder', desc: 'Plan your day' },
+  { key: 'todo', label: 'Todo reminders', desc: 'Empty list & inactivity' },
+  { key: 'pomodoro', label: 'Pomodoro messages', desc: 'When a focus session ends' },
+  { key: 'motivational', label: 'Motivational messages', desc: 'Progress & encouragement' },
+];
 
 export default function Settings() {
   const { user } = useAuth();
@@ -100,7 +109,7 @@ export default function Settings() {
     }
   };
 
-  const update = (key: keyof NotificationSettings, value: boolean) => {
+  const update = (key: NotificationToggleKey, value: boolean) => {
     persist({ ...settings, [key]: value });
   };
 
@@ -210,21 +219,15 @@ export default function Settings() {
               </TabsList>
             </Tabs>
           </div>
-          {[
-            { key: 'enable_all', label: 'Enable all notifications', desc: 'Master switch' },
-            { key: 'morning', label: 'Morning reminder', desc: 'Plan your day' },
-            { key: 'todo', label: 'Todo reminders', desc: 'Empty list & inactivity' },
-            { key: 'pomodoro', label: 'Pomodoro messages', desc: 'When a focus session ends' },
-            { key: 'motivational', label: 'Motivational messages', desc: 'Progress & encouragement' },
-          ].map((row) => (
+          {notificationRows.map((row) => (
             <div key={row.key} className="flex items-center justify-between gap-4 py-2 border-b last:border-0">
               <div className="min-w-0">
                 <div className="text-sm font-medium">{row.label}</div>
                 <div className="text-xs text-muted-foreground">{row.desc}</div>
               </div>
               <Switch
-                checked={settings[row.key as keyof NotificationSettings]}
-                onCheckedChange={(v) => update(row.key as keyof NotificationSettings, v)}
+                checked={settings[row.key]}
+                onCheckedChange={(v) => update(row.key, v)}
                 disabled={row.key !== 'enable_all' && !settings.enable_all}
               />
             </div>

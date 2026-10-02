@@ -1,6 +1,6 @@
 export type NotificationCategory = 'morning' | 'todo' | 'pomodoro' | 'motivational';
 export type NotificationLanguage = 'english' | 'hindi';
-export type NotificationEvent = 'task-added' | 'task-completed' | 'focus-started' | 'pomodoro-complete' | 'break-complete';
+export type NotificationEvent = 'task-added' | 'task-completed' | 'focus-started' | 'focus-session-saved' | 'pomodoro-complete' | 'break-complete';
 
 export interface SmartContext {
   name: string;
@@ -114,6 +114,11 @@ export function getEventMessage(event: NotificationEvent, language: Notification
       id: 'focus-started', category: 'pomodoro',
       title: hindi ? 'Focus shuru' : 'Focus started',
       body: hindi ? 'Timer chal raha hai. Bas isi task par dhyaan de.' : 'The timer is running. Give this task your attention.',
+    },
+    'focus-session-saved': {
+      id: 'focus-session-saved', category: 'pomodoro',
+      title: hindi ? 'Focus time save ho gaya' : 'Focus time saved',
+      body: hindi ? 'Aaj ka focus time timeline mein add ho gaya.' : 'Your focus time has been added to today’s timeline.',
     },
     'pomodoro-complete': {
       id: 'pomodoro-complete', category: 'pomodoro',

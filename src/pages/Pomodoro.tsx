@@ -392,6 +392,7 @@ export default function Pomodoro() {
       new Date(endedAt.getTime() - durationSec * 1000),
       endedAt,
     );
+    if (saved && category !== 'break') void notifyEvent('focus-session-saved', user?.id);
     clearPhaseTracking();
     return saved;
   };
@@ -437,13 +438,14 @@ export default function Pomodoro() {
       setRemainingMs(PRESETS[preset].work * 1000);
     }
     const now = Date.now();
+    const isNewPhase = !phaseStartedAtRef.current;
     if (!phaseStartedAtRef.current) phaseStartedAtRef.current = now;
     activeStartedAtRef.current = now;
     phaseCategoryRef.current = startingMode === 'break' ? 'break' : (selectedTask?.priority || 'low');
     phaseTaskIdRef.current = startingMode === 'break' ? null : selectedTaskId;
     intervalStartRef.current = Date.now();
     setRunning(true);
-    void notifyEvent('focus-started', user?.id);
+    if (isNewPhase && startingMode === 'work') void notifyEvent('focus-started', user?.id);
   };
   const pause = () => {
     if (activeStartedAtRef.current) {

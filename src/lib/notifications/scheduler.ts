@@ -26,8 +26,18 @@ function scopedKey(key: string, userId?: string) {
 
 export function loadLocalSettings(userId?: string): NotificationSettings {
   try {
-    const raw = localStorage.getItem(scopedKey(LS_KEY, userId)) || (userId ? localStorage.getItem(LS_KEY) : null);
-    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const raw = localStorage.getItem(scopedKey(LS_KEY, userId));
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<NotificationSettings>;
+      return {
+        enable_all: typeof parsed.enable_all === 'boolean' ? parsed.enable_all : DEFAULT_SETTINGS.enable_all,
+        morning: typeof parsed.morning === 'boolean' ? parsed.morning : DEFAULT_SETTINGS.morning,
+        todo: typeof parsed.todo === 'boolean' ? parsed.todo : DEFAULT_SETTINGS.todo,
+        pomodoro: typeof parsed.pomodoro === 'boolean' ? parsed.pomodoro : DEFAULT_SETTINGS.pomodoro,
+        motivational: typeof parsed.motivational === 'boolean' ? parsed.motivational : DEFAULT_SETTINGS.motivational,
+        language: parsed.language === 'hindi' ? 'hindi' : 'english',
+      };
+    }
   } catch {}
   return DEFAULT_SETTINGS;
 }

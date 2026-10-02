@@ -11,4 +11,8 @@
 - [x] Change the second Pomodoro preset to 50/10
 - [x] Fix account-specific smart reminder scheduling and add a user-triggered notification permission prompt
 - [x] Add per-user English/Hindi notifications with event messages and an OK action
+- [x] Keep notification preferences isolated by account and use local values if Supabase is temporarily unavailable
+- [x] Notify only when a focus phase actually starts and when a saved partial focus session reaches the timeline
+- [x] Refresh smart-reminder task counts across local midnight without changing the reminder schedule
 - [x] Refine Pomodoro analytics bars and add a repeating, user-stoppable completion alarm
+- [ ] Verify notification Settings and Pomodoro in an authenticated browser session (blocked: external Supabase has no test session available)
