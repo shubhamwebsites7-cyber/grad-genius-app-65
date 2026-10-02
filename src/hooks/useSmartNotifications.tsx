@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { DEFAULT_SETTINGS, saveLocalSettings, startSmartReminders } from '@/lib/notifications/scheduler';
+import { loadLocalSettings, saveLocalSettings, startSmartReminders } from '@/lib/notifications/scheduler';
 
 /** Mount once (inside Layout) to start the background reminder loop. */
 export function useSmartNotifications() {
@@ -20,7 +20,7 @@ export function useSmartNotifications() {
         .maybeSingle();
 
       if (disposed) return;
-      let settings = DEFAULT_SETTINGS;
+      let settings = loadLocalSettings(user.id);
       if (settingsError) {
         console.error('Could not load notification preferences.', settingsError);
       } else if (settingsRow) {
@@ -34,7 +34,7 @@ export function useSmartNotifications() {
         };
       } else {
         const { error } = await supabase.from('notification_settings').upsert(
-          { user_id: user.id, ...DEFAULT_SETTINGS },
+          { user_id: user.id, ...settings },
           { onConflict: 'user_id' },
         );
         if (error) console.error('Could not create notification preferences.', error);
@@ -42,9 +42,9 @@ export function useSmartNotifications() {
       saveLocalSettings(user.id, settings);
       if (disposed) return;
 
-      const localDate = new Date();
-      const today = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}-${String(localDate.getDate()).padStart(2, '0')}`;
       stopReminders = startSmartReminders(async () => {
+        const localDate = new Date();
+        const today = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}-${String(localDate.getDate()).padStart(2, '0')}`;
         const [tasksRes, goalsRes, profileRes] = await Promise.all([
           supabase.from('tasks').select('completed').eq('user_id', user.id).eq('date', today),
           supabase.from('goal').select('completed').eq('user_id', user.id),
