@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { applyHourRange, colorRanges, defaultHourColors, loadHourColors, saveHourColors, timelineStorageKey } from './timeline-colors';
+import { applyHourRange, colorRanges, defaultHourColors, loadHourColors, saveHourColors, timelineStorageKey } from '../src/lib/timeline-colors';
 
 describe('timeline color preferences', () => {
   test('preserves the existing four default hour ranges', () => {
