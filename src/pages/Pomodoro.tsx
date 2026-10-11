@@ -105,6 +105,13 @@ function CircularTimer({
   );
 }
 
+// Fraction of the day already elapsed (0-1) when viewing today, else null.
+const dayElapsedFraction = (ds: string): number | null => {
+  if (ds !== format(new Date(), 'yyyy-MM-dd')) return null;
+  const d = new Date();
+  return (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
+};
+
 function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; dateStr: string; hourColors: HourColors }) {
   const size = 260;
   const stroke = 22;
@@ -113,6 +120,14 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
   const cy = size / 2;
   const dayStart = new Date(`${dateStr}T00:00:00`).getTime();
   const dayMs = 24 * 60 * 60 * 1000;
+  const [elapsedFrac, setElapsedFrac] = useState<number | null>(() => dayElapsedFraction(dateStr));
+
+  // Keep the "day over" fade in sync with the current time (refresh every 30s).
+  useEffect(() => {
+    setElapsedFrac(dayElapsedFraction(dateStr));
+    const id = window.setInterval(() => setElapsedFrac(dayElapsedFraction(dateStr)), 30_000);
+    return () => window.clearInterval(id);
+  }, [dateStr]);
 
   const arcs = sessions
     .filter((s) => s.date === dateStr)
