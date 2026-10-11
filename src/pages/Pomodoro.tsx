@@ -13,6 +13,8 @@ import { toast } from '@/hooks/use-toast';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Legend, Tooltip, CartesianGrid } from 'recharts';
 import { notifyEvent } from '@/lib/notifications/scheduler';
 import { playFocusCompleteAlert, playBreakCompleteAlert, stopCompletionAlert } from '@/lib/notifications/alert';
+import { TimelineColorSettings } from '@/components/TimelineColorSettings';
+import { loadHourColors, saveHourColors, timelineColor, type HourColors } from '@/lib/timeline-colors';
 
 type Priority = 'high' | 'medium' | 'low';
 type Category = Priority | 'break';
@@ -103,7 +105,7 @@ function CircularTimer({
   );
 }
 
-function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: string }) {
+function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; dateStr: string; hourColors: HourColors }) {
   const size = 260;
   const stroke = 22;
   const r = (size - stroke) / 2;
@@ -161,7 +163,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
         const tr = r - stroke / 2 - 10;
         const x = cx + tr * Math.cos(a);
         const y = cy + tr * Math.sin(a);
-        const hourColor = h <= 6 ? CATEGORY_COLOR.break : h <= 12 ? CATEGORY_COLOR.low : h <= 18 ? CATEGORY_COLOR.medium : CATEGORY_COLOR.high;
+        const hourColor = timelineColor(hourColors[h] ?? 'break');
         return (
           <text
             key={h}
@@ -188,6 +190,14 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
 
 export default function Pomodoro() {
   const { user } = useAuth();
+  const [hourColors, setHourColors] = useState<HourColors>(() => loadHourColors(user?.id));
+  useEffect(() => { setHourColors(loadHourColors(user?.id)); }, [user?.id]);
+  const updateHourColors = (next: HourColors) => {
+    setHourColors(next);
+    if (user && !saveHourColors(user.id, next)) {
+      toast({ title: 'Colors applied for now', description: 'Browser storage is unavailable. Colors may reset after reloading.' });
+    }
+  };
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [preset, setPreset] = useState<PresetKey>('classic');
@@ -601,7 +611,10 @@ export default function Pomodoro() {
         <Card>
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <CardTitle>24h Timeline</CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle>24h Timeline</CardTitle>
+                <TimelineColorSettings colors={hourColors} onChange={updateHourColors} />
+              </div>
               <div className="inline-flex items-center gap-0.5 rounded-md bg-muted px-1 py-0.5 text-xs">
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setViewDate(addDays(viewDate, -1))} aria-label="Previous day">
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -629,7 +642,7 @@ export default function Pomodoro() {
             </div>
           </CardHeader>
           <CardContent className="min-h-[360px] flex flex-col items-center justify-center">
-            <DayRing sessions={daySessions} dateStr={viewDateStr} />
+            <DayRing sessions={daySessions} dateStr={viewDateStr} hourColors={hourColors} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
                 <span key={c} className="flex items-center gap-1.5 capitalize">
