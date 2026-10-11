@@ -1,4 +1,5 @@
 # GoalGrip continuation roadmap
+- [x] Add browser-local Timeline hour-range colors, preset swatches, and a custom color picker; validate persistence and range edits with five tests and an isolated browser control check
 - [x] Remove Journey page and references
 - [x] Add signed-in leaderboard
 - [x] Add server-enforced admin daily task monitor
