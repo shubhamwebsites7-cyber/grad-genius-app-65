@@ -105,6 +105,13 @@ function CircularTimer({
   );
 }
 
+// Fraction of the day already elapsed (0-1) when viewing today, else null.
+const dayElapsedFraction = (ds: string): number | null => {
+  if (ds !== format(new Date(), 'yyyy-MM-dd')) return null;
+  const d = new Date();
+  return (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
+};
+
 function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; dateStr: string; hourColors: HourColors }) {
   const size = 260;
   const stroke = 22;
@@ -113,6 +120,14 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
   const cy = size / 2;
   const dayStart = new Date(`${dateStr}T00:00:00`).getTime();
   const dayMs = 24 * 60 * 60 * 1000;
+  const [elapsedFrac, setElapsedFrac] = useState<number | null>(() => dayElapsedFraction(dateStr));
+
+  // Keep the "day over" fade in sync with the current time (refresh every 30s).
+  useEffect(() => {
+    setElapsedFrac(dayElapsedFraction(dateStr));
+    const id = window.setInterval(() => setElapsedFrac(dayElapsedFraction(dateStr)), 30_000);
+    return () => window.clearInterval(id);
+  }, [dateStr]);
 
   const arcs = sessions
     .filter((s) => s.date === dateStr)
@@ -143,10 +158,15 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
       {arcs.map((a, i) => (
         <path key={i} d={arcPath(a.start, a.end)} stroke={a.color} strokeWidth={stroke} fill="none" strokeLinecap="butt" />
       ))}
+      {/* Subtle shade over the ring for the part of today already over */}
+      {elapsedFrac !== null && elapsedFrac > 0 && (
+        <path d={arcPath(0, elapsedFrac)} stroke="hsl(var(--muted-foreground))" strokeWidth={stroke} fill="none" opacity={0.12} />
+      )}
       {/* Minute dots */}
       {Array.from({ length: 1440 }).map((_, m) => {
         const p = polar(m / 1440);
         const isHour = m % 60 === 0;
+        const passed = elapsedFrac !== null && m / 1440 <= elapsedFrac;
         return (
           <circle
             key={m}
@@ -154,16 +174,19 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
             cy={p.y}
             r={isHour ? 1.2 : 0.4}
             className={isHour ? 'fill-foreground/60' : 'fill-muted-foreground/40'}
+            opacity={passed ? 0.4 : undefined}
           />
         );
       })}
-      {/* Hour numbers 0-23, placed inside the ring, colored by hour range */}
+      {/* Hour numbers 0-23, placed inside the ring, colored by hour range.
+          Hours already over today get a slight blur/fade so the elapsed day reads at a glance. */}
       {Array.from({ length: 24 }).map((_, h) => {
         const a = -Math.PI / 2 + (h / 24) * 2 * Math.PI;
         const tr = r - stroke / 2 - 10;
         const x = cx + tr * Math.cos(a);
         const y = cy + tr * Math.sin(a);
         const hourColor = timelineColor(hourColors[h] ?? 'break');
+        const passed = elapsedFrac !== null && (h + 1) / 24 <= elapsedFrac;
         return (
           <text
             key={h}
@@ -172,7 +195,11 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize="8"
-            style={{ fill: hourColor }}
+            style={{
+              fill: hourColor,
+              filter: passed ? 'blur(0.6px)' : undefined,
+              opacity: passed ? 0.45 : elapsedFrac !== null && h / 24 <= elapsedFrac ? 0.7 : 1,
+            }}
           >
             {h}
           </text>
