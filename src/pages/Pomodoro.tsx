@@ -155,12 +155,13 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
           />
         );
       })}
-      {/* Hour numbers 0-23, placed inside the ring */}
+      {/* Hour numbers 0-23, placed inside the ring, colored by hour range */}
       {Array.from({ length: 24 }).map((_, h) => {
         const a = -Math.PI / 2 + (h / 24) * 2 * Math.PI;
         const tr = r - stroke / 2 - 10;
         const x = cx + tr * Math.cos(a);
         const y = cy + tr * Math.sin(a);
+        const hourColor = h <= 6 ? CATEGORY_COLOR.break : h <= 12 ? CATEGORY_COLOR.low : h <= 18 ? CATEGORY_COLOR.medium : CATEGORY_COLOR.high;
         return (
           <text
             key={h}
@@ -169,7 +170,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize="8"
-            className="fill-muted-foreground"
+            style={{ fill: hourColor }}
           >
             {h}
           </text>
@@ -674,8 +675,8 @@ export default function Pomodoro() {
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={0} height={30} />
                   <YAxis
-                    domain={[0, 15]}
-                    ticks={[0, 3, 6, 9, 12, 15]}
+                    domain={[0, 12]}
+                    ticks={[0, 2, 4, 6, 8, 10, 12]}
                     tick={{ fontSize: 11 }}
                     label={{ value: 'hrs', angle: -90, position: 'insideLeft', fontSize: 11 }}
                   />
