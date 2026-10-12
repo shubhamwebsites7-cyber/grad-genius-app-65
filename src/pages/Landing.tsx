@@ -65,6 +65,7 @@ export default function Landing() {
 
             {/* Desktop Navigation */}
             <div className="hidden sm:flex items-center gap-4">
+              <Link to="/pricing"><Button variant="ghost" size="sm">Pricing</Button></Link>
               <ThemeToggle />
               <Link to="/auth">
                 <Button variant="ghost" size="sm">Login</Button>
@@ -94,6 +95,9 @@ export default function Landing() {
           {/* Mobile Menu Dropdown */}
           {mobileMenuOpen && (
             <div className="sm:hidden border-t bg-background py-4 space-y-3">
+              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="ghost" className="w-full justify-center">Pricing</Button>
+              </Link>
               <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
                 <Button variant="ghost" className="w-full justify-center">
                   Login
@@ -225,6 +229,7 @@ export default function Landing() {
               <span className="font-bold text-foreground">GoalGrip</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
               <Link to="/privacy" className="hover:text-foreground transition-colors">
                 Privacy Policy
               </Link>
