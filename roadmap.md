@@ -17,3 +17,5 @@
 - [x] Refresh smart-reminder task counts across local midnight without changing the reminder schedule
 - [x] Refine Pomodoro analytics bars and add a repeating, user-stoppable completion alarm
 - [ ] Verify notification Settings and Pomodoro in an authenticated browser session (blocked: external Supabase has no test session available)
+- [ ] Replace editable Timeline hour colors with an equally highlighted, theme-matched current three-hour block
+- [ ] Add a responsive pricing page for the free, 6-month, 12-month, and lifetime plans; clearly distinguish displayed prices from unavailable checkout
