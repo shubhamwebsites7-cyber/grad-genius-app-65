@@ -15,6 +15,7 @@ import Leaderboard from "./pages/Leaderboard";
 import AdminTasks from "./pages/AdminTasks";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import Pricing from "./pages/Pricing";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/" element={<Landing />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/pricing" element={<Pricing />} />
           <Route path="/dashboard" element={
             <ProtectedRoute>
               <Layout />

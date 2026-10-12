@@ -40,10 +40,6 @@
     --radius: 0.75rem;
 
     /* Feature-specific colors */
-    --timeline-break: #3b82f6;
-    --timeline-low: #22c55e;
-    --timeline-medium: #eab308;
-    --timeline-high: #ef4444;
     --success: 158 64% 45%;
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 55%;

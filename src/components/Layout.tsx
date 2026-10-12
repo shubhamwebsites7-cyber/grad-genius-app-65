@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Download, CheckSquare, Target, Timer, Trophy, ShieldCheck, Settings as SettingsIcon, LogOut, LogIn, Bell, X } from 'lucide-react';
+import { Download, CheckSquare, Target, Timer, Trophy, ShieldCheck, Settings as SettingsIcon, LogOut, LogIn, Bell, X, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/useAuth';
@@ -124,6 +124,7 @@ export function Layout() {
     { href: '/dashboard/pomodoro', icon: Timer, label: 'Pomodoro' },
     { href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
     { href: '/dashboard/goals', icon: Target, label: 'Goals' },
+    { href: '/pricing', icon: CreditCard, label: 'Pricing' },
     { href: '/dashboard/settings', icon: SettingsIcon, label: 'Settings' },
     ...(isAdmin ? [{ href: '/dashboard/admin-tasks', icon: ShieldCheck, label: 'Admin tasks' }] : []),
   ];

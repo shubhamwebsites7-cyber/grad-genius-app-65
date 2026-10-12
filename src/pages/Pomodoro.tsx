@@ -13,8 +13,6 @@ import { toast } from '@/hooks/use-toast';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Legend, Tooltip, CartesianGrid } from 'recharts';
 import { notifyEvent } from '@/lib/notifications/scheduler';
 import { playFocusCompleteAlert, playBreakCompleteAlert, stopCompletionAlert } from '@/lib/notifications/alert';
-import { TimelineColorSettings } from '@/components/TimelineColorSettings';
-import { loadHourColors, saveHourColors, timelineColor, type HourColors } from '@/lib/timeline-colors';
 
 type Priority = 'high' | 'medium' | 'low';
 type Category = Priority | 'break';
@@ -112,7 +110,7 @@ const dayElapsedFraction = (ds: string): number | null => {
   return (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400;
 };
 
-function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; dateStr: string; hourColors: HourColors }) {
+function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: string }) {
   const size = 260;
   const stroke = 22;
   const r = (size - stroke) / 2;
@@ -121,6 +119,7 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
   const dayStart = new Date(`${dateStr}T00:00:00`).getTime();
   const dayMs = 24 * 60 * 60 * 1000;
   const [elapsedFrac, setElapsedFrac] = useState<number | null>(() => dayElapsedFraction(dateStr));
+  const highlightedBlock = elapsedFrac === null ? null : Math.floor(new Date().getHours() / 3);
 
   // Keep the "day over" fade in sync with the current time (refresh every 30s).
   useEffect(() => {
@@ -178,14 +177,30 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
           />
         );
       })}
-      {/* Hour numbers 0-23, placed inside the ring, colored by hour range.
+      {/* The current three-hour block shares one subtle theme-matched highlight.
+          Hour numbers use the active theme; elapsed hours retain their existing fade. */}
+      {Array.from({ length: 24 }).map((_, h) => {
+        if (highlightedBlock === null || Math.floor(h / 3) !== highlightedBlock) return null;
+        const a = -Math.PI / 2 + (h / 24) * 2 * Math.PI;
+        const tr = r - stroke / 2 - 10;
+        return (
+          <circle
+            key={`hour-highlight-${h}`}
+            cx={cx + tr * Math.cos(a)}
+            cy={cy + tr * Math.sin(a)}
+            r="8"
+            className="fill-primary/15 stroke-primary/40"
+            strokeWidth="0.75"
+          />
+        );
+      })}
+      {/* Hour numbers 0-23, placed inside the ring.
           Hours already over today get a slight blur/fade so the elapsed day reads at a glance. */}
       {Array.from({ length: 24 }).map((_, h) => {
         const a = -Math.PI / 2 + (h / 24) * 2 * Math.PI;
         const tr = r - stroke / 2 - 10;
         const x = cx + tr * Math.cos(a);
         const y = cy + tr * Math.sin(a);
-        const hourColor = timelineColor(hourColors[h] ?? 'break');
         const passed = elapsedFrac !== null && (h + 1) / 24 <= elapsedFrac;
         return (
           <text
@@ -195,8 +210,8 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
             textAnchor="middle"
             dominantBaseline="middle"
             fontSize="8"
+            className="fill-foreground"
             style={{
-              fill: hourColor,
               filter: passed ? 'blur(0.6px)' : undefined,
               opacity: passed ? 0.45 : elapsedFrac !== null && h / 24 <= elapsedFrac ? 0.7 : 1,
             }}
@@ -217,14 +232,6 @@ function DayRing({ sessions, dateStr, hourColors }: { sessions: PomoSession[]; d
 
 export default function Pomodoro() {
   const { user } = useAuth();
-  const [hourColors, setHourColors] = useState<HourColors>(() => loadHourColors(user?.id));
-  useEffect(() => { setHourColors(loadHourColors(user?.id)); }, [user?.id]);
-  const updateHourColors = (next: HourColors) => {
-    setHourColors(next);
-    if (user && !saveHourColors(user.id, next)) {
-      toast({ title: 'Colors applied for now', description: 'Browser storage is unavailable. Colors may reset after reloading.' });
-    }
-  };
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [preset, setPreset] = useState<PresetKey>('classic');
@@ -640,7 +647,6 @@ export default function Pomodoro() {
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <CardTitle>24h Timeline</CardTitle>
-                <TimelineColorSettings colors={hourColors} onChange={updateHourColors} />
               </div>
               <div className="inline-flex items-center gap-0.5 rounded-md bg-muted px-1 py-0.5 text-xs">
                 <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setViewDate(addDays(viewDate, -1))} aria-label="Previous day">
@@ -669,7 +675,7 @@ export default function Pomodoro() {
             </div>
           </CardHeader>
           <CardContent className="min-h-[360px] flex flex-col items-center justify-center">
-            <DayRing sessions={daySessions} dateStr={viewDateStr} hourColors={hourColors} />
+            <DayRing sessions={daySessions} dateStr={viewDateStr} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
                 <span key={c} className="flex items-center gap-1.5 capitalize">
