@@ -177,23 +177,31 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
           />
         );
       })}
-      {/* The current three-hour block shares one subtle theme-matched highlight.
-          Hour numbers use the active theme; elapsed hours retain their existing fade. */}
-      {Array.from({ length: 24 }).map((_, h) => {
-        if (highlightedBlock === null || Math.floor(h / 3) !== highlightedBlock) return null;
-        const a = -Math.PI / 2 + (h / 24) * 2 * Math.PI;
+      {/* One continuous outline encloses the active three-hour block without per-hour circles or fill. */}
+      {highlightedBlock !== null && (() => {
         const tr = r - stroke / 2 - 10;
-        return (
-          <circle
-            key={`hour-highlight-${h}`}
-            cx={cx + tr * Math.cos(a)}
-            cy={cy + tr * Math.sin(a)}
-            r="8"
-            className="fill-primary/15 stroke-primary/40"
-            strokeWidth="0.75"
-          />
-        );
-      })}
+        const outerRadius = tr + 9;
+        const innerRadius = tr - 9;
+        const startAngle = -Math.PI / 2 + ((highlightedBlock * 3 - 0.5) / 24) * 2 * Math.PI;
+        const endAngle = -Math.PI / 2 + ((highlightedBlock * 3 + 2.5) / 24) * 2 * Math.PI;
+        const point = (radius: number, angle: number) => ({
+          x: cx + radius * Math.cos(angle),
+          y: cy + radius * Math.sin(angle),
+        });
+        const startOuter = point(outerRadius, startAngle);
+        const endOuter = point(outerRadius, endAngle);
+        const endInner = point(innerRadius, endAngle);
+        const startInner = point(innerRadius, startAngle);
+        const outline = [
+          `M ${startOuter.x} ${startOuter.y}`,
+          `A ${outerRadius} ${outerRadius} 0 0 1 ${endOuter.x} ${endOuter.y}`,
+          `L ${endInner.x} ${endInner.y}`,
+          `A ${innerRadius} ${innerRadius} 0 0 0 ${startInner.x} ${startInner.y}`,
+          'Z',
+        ].join(' ');
+
+        return <path d={outline} className="fill-none stroke-primary" strokeWidth="1.25" strokeLinejoin="round" />;
+      })()}
       {/* Hour numbers 0-23, placed inside the ring.
           Hours already over today get a slight blur/fade so the elapsed day reads at a glance. */}
       {Array.from({ length: 24 }).map((_, h) => {

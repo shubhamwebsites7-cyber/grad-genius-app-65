@@ -13,11 +13,6 @@ export default function Pricing() {
   return (
     <main className="min-h-screen bg-background px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b pb-6">
-          <Link to="/" className="text-lg font-bold text-foreground">GoalGrip</Link>
-          <Link to="/auth"><Button variant="outline" size="sm">Sign in</Button></Link>
-        </div>
-
         <section className="mb-10 max-w-3xl">
           <p className="mb-3 flex items-center gap-2 text-sm font-medium text-primary"><Clock3 className="h-4 w-4" /> Simple plans</p>
           <h1 className="text-3xl font-bold sm:text-4xl">Choose your GoalGrip plan</h1>
