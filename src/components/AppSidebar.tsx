@@ -1,6 +1,6 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { CheckSquare, Target, Timer, LogOut, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon, CreditCard } from 'lucide-react';
+import { CheckSquare, Target, Timer, LogOut, LogIn, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon, CreditCard } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -34,6 +34,7 @@ export function AppSidebar() {
   const { state, toggleSidebar } = useSidebar();
   const collapsed = state === 'collapsed';
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { canInstall, installApp } = usePWA();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -121,9 +122,15 @@ export function AppSidebar() {
                 <Download className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={() => signOut()} className="h-8 w-8" aria-label="Sign out">
-              <LogOut className="h-4 w-4" />
-            </Button>
+            {user ? (
+              <Button variant="ghost" size="icon" onClick={() => signOut()} className="h-8 w-8" aria-label="Sign out">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button variant="ghost" size="icon" onClick={() => navigate('/auth')} className="h-8 w-8" aria-label="Sign in">
+                <LogIn className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         </div>
       </SidebarFooter>
