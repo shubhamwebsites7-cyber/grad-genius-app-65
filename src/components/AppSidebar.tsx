@@ -1,6 +1,6 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { CheckSquare, Target, Timer, LogOut, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon, CreditCard } from 'lucide-react';
+import { CheckSquare, Target, Timer, LogOut, LogIn, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon, CreditCard } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -34,6 +34,7 @@ export function AppSidebar() {
   const { state, toggleSidebar } = useSidebar();
   const collapsed = state === 'collapsed';
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { canInstall, installApp } = usePWA();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -70,14 +71,15 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b">
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} gap-2 px-1 py-1`}>
-          {!collapsed && (
-            <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              GoalGrip
-            </h1>
-          )}
-          <Button variant="ghost" size="icon" onClick={toggleSidebar} className="h-8 w-8 shrink-0" aria-label="Toggle sidebar">
+      <SidebarHeader className="border-b border-sidebar-border bg-sidebar-primary text-sidebar-primary-foreground">
+        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} gap-2 px-2 py-2`}>
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-background text-sidebar-primary" aria-hidden="true">
+              <Target className="h-5 w-5" />
+            </span>
+            {!collapsed && <h1 className="truncate text-lg font-bold text-sidebar-primary-foreground">GoalGrip</h1>}
+          </div>
+          <Button variant="ghost" size="icon" onClick={toggleSidebar} className="h-8 w-8 shrink-0 text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground" aria-label="Toggle sidebar">
             <PanelLeft className="h-4 w-4" />
           </Button>
         </div>
@@ -120,9 +122,15 @@ export function AppSidebar() {
                 <Download className="h-4 w-4" />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={() => signOut()} className="h-8 w-8" aria-label="Sign out">
-              <LogOut className="h-4 w-4" />
-            </Button>
+            {user ? (
+              <Button variant="ghost" size="icon" onClick={() => signOut()} className="h-8 w-8" aria-label="Sign out">
+                <LogOut className="h-4 w-4" />
+              </Button>
+            ) : (
+              <Button variant="ghost" size="icon" onClick={() => navigate('/auth')} className="h-8 w-8" aria-label="Sign in">
+                <LogIn className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         </div>
       </SidebarFooter>
