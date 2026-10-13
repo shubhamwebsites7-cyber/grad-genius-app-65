@@ -195,8 +195,9 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
         const outline = [
           `M ${startOuter.x} ${startOuter.y}`,
           `A ${outerRadius} ${outerRadius} 0 0 1 ${endOuter.x} ${endOuter.y}`,
-          `L ${endInner.x} ${endInner.y}`,
+          `A 9 9 0 0 1 ${endInner.x} ${endInner.y}`,
           `A ${innerRadius} ${innerRadius} 0 0 0 ${startInner.x} ${startInner.y}`,
+          `A 9 9 0 0 1 ${startOuter.x} ${startOuter.y}`,
           'Z',
         ].join(' ');
 
