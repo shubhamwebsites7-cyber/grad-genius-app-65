@@ -1,6 +1,6 @@
 {
-  "name": "Directionless - Productivity Tracker",
-  "short_name": "Directionless",
+  "name": "DirectionLess - Productivity Tracker",
+  "short_name": "DirectionLess",
   "description": "Plan tasks, track goals, run Pomodoro sessions, and watch your productivity trends — all in one focused app.",
   "start_url": "/dashboard/todo",
   "id": "/dashboard",
@@ -42,7 +42,7 @@
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Directionless Dashboard"
+      "label": "DirectionLess Dashboard"
     }
   ],
   "categories": ["productivity", "lifestyle"],

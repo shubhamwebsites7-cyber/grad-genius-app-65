@@ -26,11 +26,11 @@ Deno.serve(async (request) => {
   const names = new Map<string, string>();
   if (ids.length) {
     const { data } = await client.from('profiles').select('user_id,name').in('user_id', ids);
-    for (const profile of data ?? []) names.set(profile.user_id, profile.name?.trim() || 'GoalGrip member');
+    for (const profile of data ?? []) names.set(profile.user_id, profile.name?.trim() || 'DirectionLess member');
   }
   const counts = new Map<string, { display_name: string; completed_count: number }>();
   for (const row of rows) {
-    const display_name = names.get(row.user_id) ?? 'GoalGrip member';
+    const display_name = names.get(row.user_id) ?? 'DirectionLess member';
     const current = counts.get(row.user_id) ?? { display_name, completed_count: 0 };
     current.completed_count += 1;
     counts.set(row.user_id, current);

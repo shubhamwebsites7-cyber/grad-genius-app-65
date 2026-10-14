@@ -15,7 +15,7 @@ Deno.serve(async (request) => {
   const names = new Map<string, string>();
   if (ids.length) {
     const { data: profiles } = await client.from('profiles').select('user_id,name').in('user_id', ids);
-    for (const profile of profiles ?? []) names.set(profile.user_id, profile.name?.trim() || 'GoalGrip member');
+    for (const profile of profiles ?? []) names.set(profile.user_id, profile.name?.trim() || 'DirectionLess member');
   }
-  return json({ tasks: (taskRows ?? []).map((task) => ({ ...task, display_name: names.get(task.user_id) ?? 'GoalGrip member' })) });
+  return json({ tasks: (taskRows ?? []).map((task) => ({ ...task, display_name: names.get(task.user_id) ?? 'DirectionLess member' })) });
 });

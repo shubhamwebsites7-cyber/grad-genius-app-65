@@ -113,7 +113,7 @@ self.addEventListener('message', (event) => {
 
 // Push notifications
 self.addEventListener('push', (event) => {
-  let payload = { title: 'Directionless', body: 'You have a new notification', url: '/dashboard/todo' };
+  let payload = { title: 'DirectionLess', body: 'You have a new notification', url: '/dashboard/todo' };
   if (event.data) {
     try { payload = { ...payload, ...event.data.json() }; }
     catch { payload.body = event.data.text(); }

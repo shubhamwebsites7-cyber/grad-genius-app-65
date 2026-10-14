@@ -60,7 +60,7 @@ export default function Landing() {
               <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary flex items-center justify-center">
                 <Target className="h-4 w-4 sm:h-5 sm:w-5 text-primary-foreground" />
               </div>
-              <span className="text-lg sm:text-xl font-bold text-foreground">Directionless</span>
+              <span className="text-lg sm:text-xl font-bold text-foreground">DirectionLess</span>
             </div>
 
             {/* Desktop Navigation */}
@@ -128,7 +128,7 @@ export default function Landing() {
           </h1>
 
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-10">
-            Directionless is a clean, distraction-free workspace for your to-dos, pomodoro sessions,
+            DirectionLess is a clean, distraction-free workspace for your to-dos, pomodoro sessions,
             goals, and leaderboard — built for the web, installable as an app.
           </p>
 
@@ -226,14 +226,14 @@ export default function Landing() {
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                 <Target className="h-4 w-4 text-primary-foreground" />
               </div>
-              <span className="font-bold text-foreground">Directionless</span>
+              <span className="font-bold text-foreground">DirectionLess</span>
             </div>
             <div className="flex items-center gap-6 text-sm text-muted-foreground">
               <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
               <Link to="/privacy" className="hover:text-foreground transition-colors">
                 Privacy Policy
               </Link>
-              <span>© {new Date().getFullYear()} Directionless</span>
+              <span>© {new Date().getFullYear()} DirectionLess</span>
             </div>
           </div>
         </div>

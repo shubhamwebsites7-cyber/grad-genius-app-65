@@ -1,6 +1,6 @@
 # Database — MySQL scripts
 
-Production-ready MySQL schema for the entire GoalGrip application. Designed for a future Laravel + MySQL backend; the live app currently runs against Supabase Postgres with equivalent schema.
+Production-ready MySQL schema for the entire DirectionLess application. Designed for a future Laravel + MySQL backend; the live app currently runs against Supabase Postgres with equivalent schema.
 
 ## Layout
 

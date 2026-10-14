@@ -172,7 +172,7 @@ export function Layout() {
       <div className="flex h-14 items-center justify-between px-3 sm:px-4 gap-2">
         <div className="flex items-center gap-2">
           <Target className="h-5 w-5 text-foreground" aria-hidden="true" />
-          <h1 className="text-lg font-bold text-foreground">Directionless</h1>
+          <h1 className="text-lg font-bold text-foreground">DirectionLess</h1>
         </div>
         <div className="flex items-center gap-1 sm:gap-2">
           {canInstall && (

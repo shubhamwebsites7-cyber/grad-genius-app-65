@@ -38,7 +38,7 @@ export default function Privacy() {
               Introduction
             </h2>
             <p className="text-muted-foreground leading-relaxed">
-              Directionless ("we", "our", or "us") operates the Directionless mobile application and web service 
+              DirectionLess ("we", "our", or "us") operates the DirectionLess mobile application and web service 
               (the "Service"). This page informs you of our policies regarding the collection, use, 
               and disclosure of personal data when you use our Service and the choices you have 
               associated with that data.
@@ -194,7 +194,7 @@ export default function Privacy() {
       {/* Footer */}
       <footer className="py-8 px-4 border-t mt-12">
         <div className="max-w-4xl mx-auto text-center text-muted-foreground text-sm">
-          © {new Date().getFullYear()} Directionless. All rights reserved.
+          © {new Date().getFullYear()} DirectionLess. All rights reserved.
         </div>
       </footer>
     </div>
