@@ -196,7 +196,7 @@ export function Layout() {
           <Outlet />
         </main>
         <footer className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-          <nav className="flex items-center justify-around h-16 px-2 max-w-md mx-auto overflow-x-auto">
+          <nav className="grid grid-cols-5 items-center h-16 px-1 max-w-md mx-auto">
             {navigationItems.map((item) => (
               <NavigationLink
                 key={item.href}
