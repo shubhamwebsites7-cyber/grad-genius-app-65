@@ -124,9 +124,7 @@ export function Layout() {
     { href: '/dashboard/pomodoro', icon: Timer, label: 'Pomodoro' },
     { href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
     { href: '/dashboard/goals', icon: Target, label: 'Goals' },
-    { href: '/pricing', icon: CreditCard, label: 'Pricing' },
     { href: '/dashboard/settings', icon: SettingsIcon, label: 'Settings' },
-    ...(isAdmin ? [{ href: '/dashboard/admin-tasks', icon: ShieldCheck, label: 'Admin tasks' }] : []),
   ];
 
   const ProfileMenu = (
@@ -152,6 +150,11 @@ export function Layout() {
           <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
             <SettingsIcon className="h-4 w-4 mr-2" /> Settings
           </DropdownMenuItem>
+          {isAdmin && (
+            <DropdownMenuItem onClick={() => navigate('/dashboard/admin-tasks')}>
+              <ShieldCheck className="h-4 w-4 mr-2" /> Admin tasks
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={handleSignOut}>
             <LogOut className="h-4 w-4 mr-2" /> Logout
           </DropdownMenuItem>
@@ -167,9 +170,10 @@ export function Layout() {
   const Header = (
     <header className="sticky top-0 z-40 w-full border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
       <div className="flex h-14 items-center justify-between px-3 sm:px-4 gap-2">
-        <h1 className="text-lg font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-          GoalGrip
-        </h1>
+        <div className="flex items-center gap-2">
+          <Target className="h-5 w-5 text-foreground" aria-hidden="true" />
+          <h1 className="text-lg font-bold text-foreground">Directionless</h1>
+        </div>
         <div className="flex items-center gap-1 sm:gap-2">
           {canInstall && (
             <Button variant="ghost" size="icon" onClick={handleInstallClick} aria-label="Install app">
