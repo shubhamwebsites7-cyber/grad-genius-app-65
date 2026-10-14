@@ -15,7 +15,7 @@ export default function Pricing() {
       <div className="mx-auto max-w-6xl">
         <section className="mb-10 max-w-3xl">
           <p className="mb-3 flex items-center gap-2 text-sm font-medium text-primary"><Clock3 className="h-4 w-4" /> Simple plans</p>
-          <h1 className="text-3xl font-bold sm:text-4xl">Choose your Directionless plan</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl">Choose your DirectionLess plan</h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Start with one free month, then choose the duration that works for you. Prices are shown in Indian rupees.
           </p>

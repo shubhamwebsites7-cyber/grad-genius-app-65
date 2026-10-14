@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { PRICING_PLANS } from '../src/lib/pricing';
 
-describe('GoalGrip pricing', () => {
+describe('DirectionLess pricing', () => {
   test('the one-month plan is free', () => {
     expect(PRICING_PLANS.find((plan) => plan.id === 'free-month')).toMatchObject({ duration: '1 month', priceInr: 0 });
   });

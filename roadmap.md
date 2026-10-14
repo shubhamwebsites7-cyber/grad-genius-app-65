@@ -1,4 +1,4 @@
-# GoalGrip continuation roadmap
+# DirectionLess continuation roadmap
 - [x] Add browser-local Timeline hour-range colors, preset swatches, and a custom color picker; validate persistence and range edits with five tests and an isolated browser control check
 - [x] Remove Journey page and references
 - [x] Add signed-in leaderboard
@@ -19,4 +19,4 @@
 - [ ] Verify notification Settings and Pomodoro in an authenticated browser session (blocked: external Supabase has no test session available)
 - [x] Replace editable Timeline hour colors with a theme-matched continuous outline around the current three-hour block
 - [x] Add the responsive four-plan pricing page and render it in the shared app shell without requiring sign-in
-- [x] Match the sidebar GoalGrip branding to the Landing page Target mark
+- [x] Match the sidebar DirectionLess branding to the Landing page Target mark

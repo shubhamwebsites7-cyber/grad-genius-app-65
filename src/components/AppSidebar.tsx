@@ -77,7 +77,7 @@ export function AppSidebar() {
             <span className="flex h-8 w-8 shrink-0 items-center justify-center text-foreground" aria-hidden="true">
               <Target className="h-5 w-5" />
             </span>
-            {!collapsed && <h1 className="truncate text-lg font-bold text-foreground">Directionless</h1>}
+            {!collapsed && <h1 className="truncate text-lg font-bold text-foreground">DirectionLess</h1>}
           </div>
           <Button variant="ghost" size="icon" onClick={toggleSidebar} className="h-8 w-8 shrink-0" aria-label="Toggle sidebar">
             <PanelLeft className="h-4 w-4" />

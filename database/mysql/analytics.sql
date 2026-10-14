@@ -33,11 +33,11 @@ LEFT JOIN (
 -- Month:    date >= CURRENT_DATE - INTERVAL 29 DAY
 SELECT
   u.id AS user_id,
-  COALESCE(NULLIF(TRIM(u.name), ''), 'GoalGrip member') AS display_name,
+  COALESCE(NULLIF(TRIM(u.name), ''), 'DirectionLess member') AS display_name,
   COUNT(*) AS completed_count
 FROM users u
 INNER JOIN tasks t ON t.user_id = u.id
 WHERE t.completed = 1
   AND t.date BETWEEN ? AND CURRENT_DATE
-GROUP BY u.id, COALESCE(NULLIF(TRIM(u.name), ''), 'GoalGrip member')
+GROUP BY u.id, COALESCE(NULLIF(TRIM(u.name), ''), 'DirectionLess member')
 ORDER BY completed_count DESC, display_name ASC;
