@@ -182,8 +182,9 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
         const tr = r - stroke / 2 - 10;
         const outerRadius = tr + 9;
         const innerRadius = tr - 9;
-        const startAngle = -Math.PI / 2 + ((highlightedBlock * 3 - 0.5) / 24) * 2 * Math.PI;
-        const endAngle = -Math.PI / 2 + ((highlightedBlock * 3 + 2.5) / 24) * 2 * Math.PI;
+        // Span from just inside the block's first hour to just inside the next block's first hour from hour 0 to hour 3.
+        const startAngle = -Math.PI / 2 + ((highlightedBlock * 3) / 24) * 2 * Math.PI;
+        const endAngle = -Math.PI / 2 + ((highlightedBlock * 3 + 3) / 24) * 2 * Math.PI;
         const point = (radius: number, angle: number) => ({
           x: cx + radius * Math.cos(angle),
           y: cy + radius * Math.sin(angle),

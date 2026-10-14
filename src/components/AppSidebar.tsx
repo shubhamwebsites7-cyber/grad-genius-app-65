@@ -71,18 +71,19 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border bg-sidebar-primary text-sidebar-primary-foreground">
+      <SidebarHeader>
         <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} gap-2 px-2 py-2`}>
           <div className="flex min-w-0 items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-background text-sidebar-primary" aria-hidden="true">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center text-foreground" aria-hidden="true">
               <Target className="h-5 w-5" />
             </span>
-            {!collapsed && <h1 className="truncate text-lg font-bold text-sidebar-primary-foreground">GoalGrip</h1>}
+            {!collapsed && <h1 className="truncate text-lg font-bold text-foreground">Directionless</h1>}
           </div>
-          <Button variant="ghost" size="icon" onClick={toggleSidebar} className="h-8 w-8 shrink-0 text-sidebar-primary-foreground hover:bg-sidebar-primary/80 hover:text-sidebar-primary-foreground" aria-label="Toggle sidebar">
+          <Button variant="ghost" size="icon" onClick={toggleSidebar} className="h-8 w-8 shrink-0" aria-label="Toggle sidebar">
             <PanelLeft className="h-4 w-4" />
           </Button>
         </div>
+        <div className="mx-auto w-4/5 border-b border-sidebar-border" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

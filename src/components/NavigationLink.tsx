@@ -34,14 +34,14 @@ export function NavigationLink({ href, icon: Icon, label, isActive = false, onCl
       to={href}
       onClick={onClick}
       className={cn(
-        "flex flex-col items-center justify-center space-y-1 px-3 py-2 rounded-lg transition-colors text-xs font-medium",
+        "flex flex-col items-center justify-center min-w-0 space-y-1 px-1 py-2 rounded-lg transition-colors text-[10px] sm:text-xs font-medium",
         isActive
           ? "text-primary bg-primary/10"
           : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
       )}
     >
       <Icon className="h-5 w-5" />
-      <span>{label}</span>
+      <span className="max-w-full truncate">{label}</span>
     </Link>
   );
 }

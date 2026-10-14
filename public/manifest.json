@@ -1,6 +1,6 @@
 {
-  "name": "GoalGrip - Productivity Tracker",
-  "short_name": "GoalGrip",
+  "name": "Directionless - Productivity Tracker",
+  "short_name": "Directionless",
   "description": "Plan tasks, track goals, run Pomodoro sessions, and watch your productivity trends — all in one focused app.",
   "start_url": "/dashboard/todo",
   "id": "/dashboard",
@@ -42,7 +42,7 @@
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "GoalGrip Dashboard"
+      "label": "Directionless Dashboard"
     }
   ],
   "categories": ["productivity", "lifestyle"],

@@ -3,18 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
-    <title>GoalGrip - Productivity Tracker</title>
-    <meta name="description" content="GoalGrip is a focused productivity app. Plan tasks, set long-term goals, run Pomodoro sessions, and track your productivity trends." />
-    <meta name="author" content="GoalGrip" />
+    <title>Directionless - Productivity Tracker</title>
+    <meta name="description" content="Directionless is a focused productivity app. Plan tasks, set long-term goals, run Pomodoro sessions, and track your productivity trends." />
+    <meta name="author" content="Directionless" />
     <meta name="keywords" content="todo list, goal setting, pomodoro timer, productivity tracker, focus app, time management" />
 
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#0d9488" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="GoalGrip" />
+    <meta name="apple-mobile-web-app-title" content="Directionless" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="application-name" content="GoalGrip" />
+    <meta name="application-name" content="Directionless" />
     <meta name="msapplication-TileColor" content="#0d9488" />
     <meta name="msapplication-config" content="/browserconfig.xml" />
     <link rel="manifest" href="/manifest.json" />
@@ -29,8 +29,8 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://goalgrip.lovable.app/" />
-    <meta property="og:site_name" content="GoalGrip" />
-    <meta property="og:title" content="GoalGrip - Productivity Tracker" />
+    <meta property="og:site_name" content="Directionless" />
+    <meta property="og:title" content="Directionless - Productivity Tracker" />
     <meta property="og:description" content="Plan tasks, track goals, run Pomodoro sessions, and watch your productivity trends." />
     <meta property="og:image" content="https://goalgrip.lovable.app/pwa-512x512.png" />
     <meta property="og:image:width" content="512" />
@@ -39,7 +39,7 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="GoalGrip - Productivity Tracker" />
+    <meta name="twitter:title" content="Directionless - Productivity Tracker" />
     <meta name="twitter:description" content="Plan tasks, track goals, run Pomodoro sessions, and watch your productivity trends." />
     <meta name="twitter:image" content="https://goalgrip.lovable.app/pwa-512x512.png" />
 
@@ -57,7 +57,7 @@
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js')
             .then((registration) => {
-              console.log('GoalGrip Service Worker registered successfully');
+              console.log('Directionless Service Worker registered successfully');
               
               // Check for updates every 60 seconds
               setInterval(() => {
@@ -69,7 +69,7 @@
                 const newWorker = registration.installing;
                 newWorker.addEventListener('statechange', () => {
                   if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                    console.log('New GoalGrip version available! Reloading...');
+                    console.log('New Directionless version available! Reloading...');
                     window.location.reload();
                   }
                 });

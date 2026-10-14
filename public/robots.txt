@@ -1,4 +1,4 @@
-# GoalGrip - Health & Productivity Tracker
+# Directionless - Health & Productivity Tracker
 # https://goalgrip.lovable.app
 
 User-agent: Googlebot
