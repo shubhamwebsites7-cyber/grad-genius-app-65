@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Check, ChevronDown, Pencil, ArrowRight, Trash2, CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ChartContainer } from '@/components/ui/chart-simple';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
@@ -145,6 +145,7 @@ export default function Todo() {
         const dayTasks = data.filter(task => task.date === dayStr);
         const completed = dayTasks.filter(task => task.completed).length;
         return {
+          dateKey: dayStr,
           date: format(day, 'dd'),
           day: format(day, 'MMM dd'),
           completed: Math.min(completed, 10),
@@ -635,11 +636,11 @@ export default function Todo() {
         </CardHeader>
         <CardContent className="px-1 pb-2 sm:px-2 sm:pb-4">
           <div className="flex">
-            <div className="w-8 shrink-0 h-56 sm:h-72">
+            <div className="w-10 shrink-0 h-56 sm:h-72 select-none">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={progressData} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
-                  <XAxis dataKey="date" height={40} tick={false} axisLine={false} tickLine={false} />
-                  <YAxis width={30} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+                <LineChart data={[{ y: 'a' }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
+                  <XAxis dataKey="y" height={40} tick={false} axisLine={false} tickLine={false} />
+                  <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -651,18 +652,20 @@ export default function Todo() {
                   : { minWidth: `${progressData.length * 36}px` }
               }
             >
-              <ChartContainer className="h-56 sm:h-72">
+              <div className="h-56 sm:h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={progressData} margin={{ top: 10, right: 8, left: 8, bottom: 10 }}>
+                  <LineChart data={progressData} margin={{ top: 10, right: 12, left: 12, bottom: 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.25} vertical={false} />
                     <XAxis
-                      dataKey="date"
+                      dataKey="dateKey"
+                      tickFormatter={(v: string) => (v ? v.slice(8) : '')}
                       axisLine={false}
                       tickLine={false}
                       tick={{ fontSize: 11 }}
                       height={40}
                       interval={0}
                     />
-                    <YAxis hide domain={[0, 10]} />
+                    <YAxis hide domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} />
                     <Tooltip
                       contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }}
                       labelStyle={{ color: 'hsl(var(--foreground))' }}
@@ -679,7 +682,7 @@ export default function Todo() {
                     />
                   </LineChart>
                 </ResponsiveContainer>
-              </ChartContainer>
+              </div>
             </div>
           </div>
           </div>
