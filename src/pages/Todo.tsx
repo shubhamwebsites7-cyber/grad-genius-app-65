@@ -43,7 +43,8 @@ export default function Todo() {
   const [newTaskPriority, setNewTaskPriority] = useState<'high' | 'medium' | 'low'>('low');
   const [loading, setLoading] = useState(false);
   const [progressData, setProgressData] = useState<any[]>([]);
-  const [period, setPeriod] = useState<'week' | 'month' | '3months' | '6months' | 'year'>('week');
+  const [period, setPeriod] = useState<'week' | 'month' | '3months'>('week');
+  const [periodOffset, setPeriodOffset] = useState(0);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState('');
   const [openActionsId, setOpenActionsId] = useState<string | null>(null);
@@ -115,32 +116,10 @@ export default function Todo() {
     if (!user) return;
 
     try {
-      const today = new Date();
-      let startDate: Date;
-      let mode: 'day' | 'week';
-
-      switch (period) {
-        case 'week':
-          startDate = subDays(today, 6);
-          mode = 'day';
-          break;
-        case 'month':
-          startDate = subDays(today, 29);
-          mode = 'day';
-          break;
-        case '3months':
-          startDate = subMonths(today, 3);
-          mode = 'week';
-          break;
-        case '6months':
-          startDate = subMonths(today, 6);
-          mode = 'week';
-          break;
-        case 'year':
-          startDate = subMonths(today, 12);
-          mode = 'week';
-          break;
-      }
+      const daysCount = period === 'week' ? 7 : period === 'month' ? 30 : 90;
+      const today = subDays(new Date(), periodOffset * daysCount);
+      const startDate = subDays(today, daysCount - 1);
+      const mode: 'day' | 'week' = 'day';
 
       const { data, error } = await supabase
         .from('tasks')
@@ -357,7 +336,7 @@ export default function Todo() {
 
   useEffect(() => {
     fetchProgressData();
-  }, [period]);
+  }, [period, periodOffset]);
 
   const startEditTask = (task: Task) => {
     setEditingTaskId(task.id);
@@ -634,32 +613,47 @@ export default function Todo() {
         <CardHeader className="pb-2 px-3 pt-3 sm:pb-4 sm:px-6 sm:pt-6">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <CardTitle className="text-lg sm:text-xl">Progress Overview</CardTitle>
-            <Select value={period} onValueChange={(v) => setPeriod(v as typeof period)}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="week">1 Week</SelectItem>
-                <SelectItem value="month">1 Month</SelectItem>
-                <SelectItem value="3months">3 Months</SelectItem>
-                <SelectItem value="6months">6 Months</SelectItem>
-                <SelectItem value="year">1 Year</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setPeriodOffset((o) => o + 1)} aria-label="Previous period">
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Select value={period} onValueChange={(v) => { setPeriod(v as typeof period); setPeriodOffset(0); }}>
+                <SelectTrigger className="w-[120px] border-0 shadow-none bg-muted/50 focus:ring-0 focus:ring-offset-0">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="week">1 Week</SelectItem>
+                  <SelectItem value="month">1 Month</SelectItem>
+                  <SelectItem value="3months">3 Months</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="ghost" size="icon" className="h-8 w-8" disabled={periodOffset === 0} onClick={() => setPeriodOffset((o) => Math.max(0, o - 1))} aria-label="Next period">
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="px-1 pb-2 sm:px-2 sm:pb-4">
-          <div className="overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none focus:outline-none">
+          <div className="flex">
+            <div className="w-8 shrink-0 h-56 sm:h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={progressData} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
+                  <XAxis dataKey="date" height={40} tick={false} axisLine={false} tickLine={false} />
+                  <YAxis width={30} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11 }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          <div className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none focus:outline-none">
             <div
               style={
                 progressData.length <= 7
                   ? { width: '100%' }
-                  : { minWidth: `${progressData.length * 44}px` }
+                  : { minWidth: `${progressData.length * 36}px` }
               }
             >
               <ChartContainer className="h-56 sm:h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={progressData} margin={{ top: 10, right: 8, left: -20, bottom: 10 }}>
+                  <LineChart data={progressData} margin={{ top: 10, right: 8, left: 8, bottom: 10 }}>
                     <XAxis
                       dataKey="date"
                       axisLine={false}
@@ -668,16 +662,11 @@ export default function Todo() {
                       height={40}
                       interval={0}
                     />
-                    <YAxis
-                      domain={[0, 10]}
-                      ticks={[0, 2, 4, 6, 8, 10]}
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fontSize: 11 }}
-                    />
+                    <YAxis hide domain={[0, 10]} />
                     <Tooltip
                       contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }}
                       labelStyle={{ color: 'hsl(var(--foreground))' }}
+                      labelFormatter={(_, p: any) => p?.[0]?.payload?.day ?? ''}
                       formatter={(v: number) => [`${v}/10`, 'Completed']}
                     />
                     <Line
@@ -692,6 +681,7 @@ export default function Todo() {
                 </ResponsiveContainer>
               </ChartContainer>
             </div>
+          </div>
           </div>
         </CardContent>
       </Card>

@@ -3,6 +3,7 @@ import { format, subDays, subMonths, eachDayOfInterval, eachWeekOfInterval, endO
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer as TimerIcon, Check, ArrowRight, VolumeX } from 'lucide-react';
@@ -111,7 +112,7 @@ const dayElapsedFraction = (ds: string): number | null => {
 };
 
 function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: string }) {
-  const size = 260;
+  const size = 330;
   const stroke = 22;
   const r = (size - stroke) / 2;
   const cx = size / 2;
@@ -152,7 +153,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
   };
 
   return (
-    <svg width={size} height={size} className="mx-auto">
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-[330px] h-auto">
       <circle cx={cx} cy={cy} r={r} stroke="hsl(var(--muted))" strokeWidth={stroke} fill="none" />
       {arcs.map((a, i) => (
         <path key={i} d={arcPath(a.start, a.end)} stroke={a.color} strokeWidth={stroke} fill="none" strokeLinecap="butt" />
@@ -262,7 +263,8 @@ export default function Pomodoro() {
   const [sessions, setSessions] = useState<PomoSession[]>([]);
   const [daySessions, setDaySessions] = useState<PomoSession[]>([]);
   const [weekData, setWeekData] = useState<any[]>([]);
-  const [chartPeriod, setChartPeriod] = useState<'7d' | '1m' | '3m' | '6m' | '1y'>('7d');
+  const [chartPeriod, setChartPeriod] = useState<'7d' | '1m' | '3m'>('7d');
+  const [chartOffset, setChartOffset] = useState(0);
 
   const total = mode === 'break' ? PRESETS[preset].break : PRESETS[preset].work;
   const totalMs = total * 1000;
@@ -285,22 +287,16 @@ export default function Pomodoro() {
   const fetchSessions = async () => {
     if (!user) return;
     try {
-      const today = new Date();
-      let startDate: Date;
-      let groupMode: 'day' | 'week';
-      switch (chartPeriod) {
-        case '7d': startDate = subDays(today, 6); groupMode = 'day'; break;
-        case '1m': startDate = subDays(today, 29); groupMode = 'day'; break;
-        case '3m': startDate = subMonths(today, 3); groupMode = 'week'; break;
-        case '6m': startDate = subMonths(today, 6); groupMode = 'week'; break;
-        case '1y': startDate = subMonths(today, 12); groupMode = 'week'; break;
-        default: startDate = subDays(today, 6); groupMode = 'day';
-      }
+      const daysCount = chartPeriod === '7d' ? 7 : chartPeriod === '1m' ? 30 : 90;
+      const today = subDays(new Date(), chartOffset * daysCount);
+      const startDate = subDays(today, daysCount - 1);
+      const groupMode = 'day' as 'day' | 'week';
       const { data, error } = await (supabase as any)
         .from('pomodoro_sessions')
         .select('*')
         .eq('user_id', user.id)
         .gte('date', format(startDate, 'yyyy-MM-dd'))
+        .lte('date', format(today, 'yyyy-MM-dd'))
         .limit(5000);
       if (error) throw error;
       const rows = (data || []) as PomoSession[];
@@ -353,7 +349,7 @@ export default function Pomodoro() {
   useEffect(() => {
     fetchSessions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, chartPeriod]);
+  }, [user, chartPeriod, chartOffset]);
 
   const [calendarOpen, setCalendarOpen] = useState(false);
 
@@ -571,7 +567,7 @@ export default function Pomodoro() {
               <label className="text-sm font-medium mb-2 block">Task</label>
               <div className="flex gap-2">
                 <Select value={selectedTaskId ?? ''} onValueChange={(v) => setSelectedTaskId(v || null)}>
-                  <SelectTrigger className="flex-1">
+                  <SelectTrigger className="flex-1 border-0 shadow-none bg-muted/50 focus:ring-0 focus:ring-offset-0">
                     <SelectValue placeholder="Choose a task..." />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
@@ -589,14 +585,12 @@ export default function Pomodoro() {
                   </SelectContent>
                 </Select>
                 {selectedTask && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={completeSelectedTask}
-                    title={selectedTask.completed ? 'Mark incomplete' : 'Mark complete'}
-                  >
-                    <Check className={`h-4 w-4 ${selectedTask.completed ? 'text-primary' : ''}`} />
-                  </Button>
+                  <Checkbox
+                    checked={selectedTask.completed}
+                    onCheckedChange={completeSelectedTask}
+                    className="self-center rounded-none h-4 w-4"
+                    aria-label={selectedTask.completed ? 'Mark incomplete' : 'Mark complete'}
+                  />
                 )}
               </div>
             </div>
@@ -604,7 +598,7 @@ export default function Pomodoro() {
             <div>
               <label className="text-sm font-medium mb-2 block">Preset</label>
               <Select value={preset} onValueChange={(v) => setPreset(v as PresetKey)} disabled={running}>
-                <SelectTrigger>
+                <SelectTrigger className="border-0 shadow-none bg-muted/50 focus:ring-0 focus:ring-offset-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -684,7 +678,7 @@ export default function Pomodoro() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="min-h-[360px] flex flex-col items-center justify-center">
+          <CardContent className="min-h-[400px] flex flex-col items-center justify-center">
             <DayRing sessions={daySessions} dateStr={viewDateStr} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
@@ -703,39 +697,46 @@ export default function Pomodoro() {
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <CardTitle>
-              {chartPeriod === '7d' ? 'Last 7 Days'
-                : chartPeriod === '1m' ? 'Last 1 Month'
-                : chartPeriod === '3m' ? 'Last 3 Months'
-                : chartPeriod === '6m' ? 'Last 6 Months'
-                : 'Last 1 Year'}
+              {chartPeriod === '7d' ? '1 Week' : chartPeriod === '1m' ? '1 Month' : '3 Months'}
             </CardTitle>
-            <Select value={chartPeriod} onValueChange={(v) => setChartPeriod(v as typeof chartPeriod)}>
-              <SelectTrigger className="w-[140px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7d">7 Days</SelectItem>
-                <SelectItem value="1m">1 Month</SelectItem>
-                <SelectItem value="3m">3 Months (weekly)</SelectItem>
-                <SelectItem value="6m">6 Months (weekly)</SelectItem>
-                <SelectItem value="1y">1 Year (weekly)</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setChartOffset((o) => o + 1)} aria-label="Previous period">
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              <Select value={chartPeriod} onValueChange={(v) => { setChartPeriod(v as typeof chartPeriod); setChartOffset(0); }}>
+                <SelectTrigger className="w-[120px] border-0 shadow-none bg-muted/50 focus:ring-0 focus:ring-offset-0">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7d">1 Week</SelectItem>
+                  <SelectItem value="1m">1 Month</SelectItem>
+                  <SelectItem value="3m">3 Months</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="ghost" size="icon" className="h-8 w-8" disabled={chartOffset === 0} onClick={() => setChartOffset((o) => Math.max(0, o - 1))} aria-label="Next period">
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="px-2 sm:px-6">
-          <div className="overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none">
-            <div style={{ minWidth: `${Math.max(520, weekData.length * 54)}px` }} className="h-72">
+          <div className="flex">
+            <div className="w-10 shrink-0 h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={weekData} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
+                  <XAxis dataKey="label" height={30} tick={false} axisLine={false} tickLine={false} />
+                  <YAxis width={38} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} allowDataOverflow tick={{ fontSize: 11 }} />
+                  <Legend wrapperStyle={{ fontSize: 12, visibility: 'hidden' }} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          <div className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none">
+            <div style={{ minWidth: `${Math.max(480, weekData.length * 40)}px` }} className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weekData} margin={{ top: 10, right: 20, left: 0, bottom: 10 }} barCategoryGap="22%">
                   <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={0} height={30} />
-                  <YAxis
-                    domain={[0, 12]}
-                    ticks={[0, 2, 4, 6, 8, 10, 12]}
-                    tick={{ fontSize: 11 }}
-                    label={{ value: 'hrs', angle: -90, position: 'insideLeft', fontSize: 11 }}
-                  />
+                  <YAxis hide domain={[0, 10]} allowDataOverflow />
                   <Tooltip
                     cursor={false}
                     contentStyle={{ background: 'hsl(var(--popover))', border: '1px solid hsl(var(--border))', borderRadius: 8, fontSize: 12 }}
@@ -750,6 +751,7 @@ export default function Pomodoro() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+          </div>
           </div>
         </CardContent>
       </Card>

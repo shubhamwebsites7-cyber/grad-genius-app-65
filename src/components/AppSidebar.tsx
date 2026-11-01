@@ -72,7 +72,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between'} gap-2 px-2 py-2`}>
+        <div className={`flex ${collapsed ? 'flex-col items-center gap-1.5' : 'items-center justify-between gap-2 px-2'} py-2`}>
           <div className="flex min-w-0 items-center gap-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center text-foreground" aria-hidden="true">
               <Target className="h-5 w-5" />
