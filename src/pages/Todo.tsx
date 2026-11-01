@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Check, ChevronDown, Pencil, ArrowRight, Trash2, CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ChartContainer } from '@/components/ui/chart-simple';
-import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from '@/hooks/use-toast';
@@ -682,7 +682,7 @@ export default function Todo() {
                     />
                   </LineChart>
                 </ResponsiveContainer>
-              </ChartContainer>
+              </div>
             </div>
           </div>
           </div>
