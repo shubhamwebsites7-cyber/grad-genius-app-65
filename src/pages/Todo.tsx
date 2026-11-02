@@ -58,16 +58,6 @@ export default function Todo() {
     { high: 0, medium: 0, low: 0 } as TaskCounts
   );
 
-  const completedCounts: TaskCounts = tasks.reduce(
-    (acc, task) => {
-      if (task.completed) {
-        acc[task.priority]++;
-      }
-      return acc;
-    },
-    { high: 0, medium: 0, low: 0 } as TaskCounts
-  );
-
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter(task => task.completed).length;
 
@@ -499,16 +489,15 @@ export default function Todo() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 mt-4 sm:mt-6">
         {(['high', 'medium', 'low'] as const).map((priority) => (
           <Card key={priority} className="h-fit">
-            <CardHeader className="pb-2 px-3 pt-3">
-              <CardTitle className={`text-sm ${getPriorityColor(priority)} capitalize flex items-center gap-2`}>
-                {getPriorityEmoji(priority)} {priority} Priority
-                <span className="text-xs bg-muted px-2 py-1 rounded">
-                  {completedCounts[priority]}/{taskCounts[priority]} completed
+            <CardHeader className="pb-2 px-3 pt-3 space-y-0">
+              <CardTitle className={`text-sm ${getPriorityColor(priority)} capitalize flex items-center justify-between gap-2`}>
+                <span className="flex items-center gap-1.5 truncate">
+                  {getPriorityEmoji(priority)} {priority} Priority
+                </span>
+                <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded tabular-nums shrink-0">
+                  {taskCounts[priority]}/{PRIORITY_LIMITS[priority]}
                 </span>
               </CardTitle>
-              <p className="text-xs text-muted-foreground">
-                {taskCounts[priority]}/{PRIORITY_LIMITS[priority]}
-              </p>
             </CardHeader>
             <CardContent className="space-y-1.5 px-2 pb-3">
               {tasks.filter(task => task.priority === priority).length === 0 ? (
@@ -638,9 +627,10 @@ export default function Todo() {
           <div className="flex">
             <div className="w-10 shrink-0 h-56 sm:h-72 select-none">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={[{ y: 'a' }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
+                <LineChart data={[{ y: 'a', v: 0 }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
                   <XAxis dataKey="y" height={40} tick={false} axisLine={false} tickLine={false} />
                   <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <Line dataKey="v" stroke="transparent" dot={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

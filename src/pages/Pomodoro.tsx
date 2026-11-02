@@ -112,7 +112,7 @@ const dayElapsedFraction = (ds: string): number | null => {
 };
 
 function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: string }) {
-  const size = 330;
+  const size = 390;
   const stroke = 22;
   const r = (size - stroke) / 2;
   const cx = size / 2;
@@ -153,7 +153,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
   };
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-[330px] h-auto">
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-[390px] h-auto">
       <circle cx={cx} cy={cy} r={r} stroke="hsl(var(--muted))" strokeWidth={stroke} fill="none" />
       {arcs.map((a, i) => (
         <path key={i} d={arcPath(a.start, a.end)} stroke={a.color} strokeWidth={stroke} fill="none" strokeLinecap="butt" />
@@ -530,7 +530,14 @@ export default function Pomodoro() {
     if (mode === 'idle') setRemainingMs(PRESETS[preset].work * 1000);
   }, [preset, mode]);
 
-  useEffect(() => () => stopCompletionAlert(), []);
+  // Save any elapsed focus/break time when the user leaves the page (5-minute rule still applies).
+  useEffect(() => {
+    return () => {
+      stopCompletionAlert();
+      void savePartialSession();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const completeSelectedTask = async () => {
     if (!selectedTask) return;
@@ -680,7 +687,7 @@ export default function Pomodoro() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="min-h-[400px] flex flex-col items-center justify-center">
+          <CardContent className="min-h-[440px] flex flex-col items-center justify-center">
             <DayRing sessions={daySessions} dateStr={viewDateStr} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
@@ -732,9 +739,10 @@ export default function Pomodoro() {
           <div className="flex">
             <div className="w-10 shrink-0 h-72 select-none">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={[{ y: 'a' }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
+                <BarChart data={[{ y: 'a', v: 0 }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
                   <XAxis dataKey="y" height={30} tick={false} axisLine={false} tickLine={false} />
-                  <YAxis width={38} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} allowDataOverflow tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis width={38} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <Bar dataKey="v" fill="transparent" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

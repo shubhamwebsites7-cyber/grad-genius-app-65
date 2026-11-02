@@ -1,6 +1,6 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { CheckSquare, Target, Timer, LogOut, LogIn, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon, CreditCard } from 'lucide-react';
+import { CheckSquare, Target, Timer, LogOut, LogIn, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -26,9 +26,72 @@ const items = [
   { title: 'Pomodoro', url: '/dashboard/pomodoro', icon: Timer },
   { title: 'Leaderboard', url: '/dashboard/leaderboard', icon: Trophy },
   { title: 'Goals', url: '/dashboard/goals', icon: Target },
-  { title: 'Pricing', url: '/pricing', icon: CreditCard },
   { title: 'Settings', url: '/dashboard/settings', icon: SettingsIcon },
 ];
+
+// Liquid "day remaining" widget: the tank level shows how many of the day's
+// 24 hours are still left, refreshed every 10 minutes. Desktop only.
+function DayLiquidWidget() {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 10 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const elapsedHours = now.getHours() + now.getMinutes() / 60;
+  const remaining = Math.max(0, 24 - elapsedHours);
+  const levelPct = (remaining / 24) * 100;
+
+  const hourMarks = [24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2, 0];
+
+  return (
+    <div className="hidden lg:block px-2 pb-3">
+      <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/40 p-2">
+        <div className="mb-1.5 flex items-center justify-between text-[10px]">
+          <span className="text-muted-foreground">Day remaining</span>
+          <span className="font-medium tabular-nums text-foreground">{remaining.toFixed(1)}h left</span>
+        </div>
+        <div className="flex items-stretch gap-1.5">
+          {/* 0-24 hour numbering, 0 at the bottom like the liquid level */}
+          <div className="relative flex w-5 flex-col justify-between py-px text-right" aria-hidden="true">
+            {hourMarks.map((h) => (
+              <span key={h} className="text-[8px] leading-none tabular-nums text-muted-foreground">
+                {h}
+              </span>
+            ))}
+          </div>
+          {/* Liquid tank */}
+          <div className="relative h-40 flex-1 overflow-hidden rounded-md border border-sidebar-border bg-background/60">
+            <div
+              className="absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear"
+              style={{ height: `${levelPct}%` }}
+            >
+              <div className="absolute inset-0 bg-primary/30" />
+              <div className="absolute inset-x-0 -top-2.5 h-3 w-[200%] animate-liquid-wave">
+                <svg viewBox="0 0 240 12" preserveAspectRatio="none" className="h-full w-full">
+                  <path
+                    d="M0 7 Q 15 1 30 7 T 60 7 T 90 7 T 120 7 T 150 7 T 180 7 T 210 7 T 240 7 V12 H0 Z"
+                    className="fill-primary/40"
+                  />
+                </svg>
+              </div>
+              <div className="absolute inset-x-0 -top-2 h-2 w-[200%] animate-liquid-wave-slow">
+                <svg viewBox="0 0 240 8" preserveAspectRatio="none" className="h-full w-full">
+                  <path
+                    d="M0 4 Q 20 0 40 4 T 80 4 T 120 4 T 160 4 T 200 4 T 240 4 V8 H0 Z"
+                    className="fill-primary/50"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function AppSidebar() {
   const { state, toggleSidebar } = useSidebar();
@@ -54,7 +117,7 @@ export function AppSidebar() {
   }, [user]);
 
   const visibleItems = isAdmin
-    ? [...items.slice(0, 5), { title: 'Admin tasks', url: '/dashboard/admin-tasks', icon: ShieldCheck }, items[5]]
+    ? [...items.slice(0, 4), { title: 'Admin tasks', url: '/dashboard/admin-tasks', icon: ShieldCheck }, items[4]]
     : items;
 
   const isActive = (url: string) =>
@@ -102,6 +165,7 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+        {!collapsed && <DayLiquidWidget />}
       </SidebarContent>
       <SidebarFooter className="border-t">
         <div className={`flex ${collapsed ? 'flex-col items-center' : 'items-center justify-between'} gap-2 p-1`}>
