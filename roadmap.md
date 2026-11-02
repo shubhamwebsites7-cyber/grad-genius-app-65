@@ -20,3 +20,9 @@
 - [x] Replace editable Timeline hour colors with a theme-matched continuous outline around the current three-hour block
 - [x] Add the responsive four-plan pricing page and render it in the shared app shell without requiring sign-in
 - [x] Match the sidebar DirectionLess branding to the Landing page Target mark
+- [x] Remove Pricing from the sidebar on all screen sizes and keep the five core links
+- [x] Make the Todo priority card headers a single row showing added/limit counts
+- [x] Fix sticky 0-10 chart axes on Todo and Pomodoro (labels always render and stay aligned while only the graph scrolls)
+- [x] Save elapsed focus time when leaving the Pomodoro page, keeping the 5-minute minimum rule
+- [x] Enlarge and vertically center the 24h Timeline circle
+- [x] Add the desktop sidebar day-remaining liquid widget with 0-24 hour numbering
