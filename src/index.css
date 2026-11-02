@@ -140,3 +140,17 @@
 .animate-pulse-glow {
   animation: pulse-glow 2s ease-in-out infinite;
 }
+
+/* Liquid widget wave motion (sidebar day-remaining tank) */
+@keyframes liquid-wave-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-liquid-wave {
+  animation: liquid-wave-x 4s linear infinite;
+}
+
+.animate-liquid-wave-slow {
+  animation: liquid-wave-x 7s linear infinite reverse;
+}

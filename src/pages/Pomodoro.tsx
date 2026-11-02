@@ -153,7 +153,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
   };
 
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-[330px] h-auto">
+    <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto w-full max-w-[390px] h-auto">
       <circle cx={cx} cy={cy} r={r} stroke="hsl(var(--muted))" strokeWidth={stroke} fill="none" />
       {arcs.map((a, i) => (
         <path key={i} d={arcPath(a.start, a.end)} stroke={a.color} strokeWidth={stroke} fill="none" strokeLinecap="butt" />
@@ -687,7 +687,7 @@ export default function Pomodoro() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="min-h-[400px] flex flex-col items-center justify-center">
+          <CardContent className="min-h-[440px] flex flex-col items-center justify-center">
             <DayRing sessions={daySessions} dateStr={viewDateStr} />
             <div className="flex flex-wrap gap-3 justify-center mt-4 text-xs">
               {(['high', 'medium', 'low', 'break'] as const).map((c) => (
