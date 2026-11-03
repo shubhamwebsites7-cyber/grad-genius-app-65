@@ -10,6 +10,7 @@ import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer 
 import { addDays } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserPlan } from '@/hooks/useUserPlan';
 import { toast } from '@/hooks/use-toast';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Legend, Tooltip, CartesianGrid } from 'recharts';
 import { notifyEvent } from '@/lib/notifications/scheduler';
@@ -251,6 +252,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
 
 export default function Pomodoro() {
   const { user } = useAuth();
+  const { isPro } = useUserPlan();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [preset, setPreset] = useState<PresetKey>('classic');
@@ -726,8 +728,8 @@ export default function Pomodoro() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="7d">1 Week</SelectItem>
-                  <SelectItem value="1m">1 Month</SelectItem>
-                  <SelectItem value="3m">3 Months</SelectItem>
+                  <SelectItem value="1m" disabled={!isPro}>1 Month {!isPro && '🔒 Pro'}</SelectItem>
+                  <SelectItem value="3m" disabled={!isPro}>3 Months {!isPro && '🔒 Pro'}</SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="ghost" size="icon" className="h-8 w-8" disabled={chartOffset === 0} onClick={() => setChartOffset((o) => Math.max(0, o - 1))} aria-label="Next period">
