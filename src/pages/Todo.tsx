@@ -12,6 +12,7 @@ import { ChartContainer } from '@/components/ui/chart-simple';
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserPlan, isPriorityLocked } from '@/hooks/useUserPlan';
 import { toast } from '@/hooks/use-toast';
 import { notifyEvent } from '@/lib/notifications/scheduler';
 
@@ -37,10 +38,11 @@ const PRIORITY_LIMITS = {
 
 export default function Todo() {
   const { user } = useAuth();
+  const { isPro } = useUserPlan();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [tasks, setTasks] = useState<Task[]>([]);
   const [newTask, setNewTask] = useState('');
-  const [newTaskPriority, setNewTaskPriority] = useState<'high' | 'medium' | 'low'>('low');
+  const [newTaskPriority, setNewTaskPriority] = useState<'high' | 'medium' | 'low'>('high');
   const [loading, setLoading] = useState(false);
   const [progressData, setProgressData] = useState<any[]>([]);
   const [period, setPeriod] = useState<'week' | 'month' | '3months'>('week');
@@ -161,6 +163,10 @@ export default function Todo() {
   const addTask = async () => {
     if (!newTask.trim() || !user) return;
 
+    if (isPriorityLocked(newTaskPriority, isPro)) {
+      toast({ title: 'Pro feature', description: 'Free plan me sirf High priority tasks add kar sakte hain.', variant: 'destructive' });
+      return;
+    }
     // Check priority limits
     if (taskCounts[newTaskPriority] >= PRIORITY_LIMITS[newTaskPriority]) {
       toast({
@@ -206,7 +212,7 @@ export default function Todo() {
       } else {
         // Find next available priority
         const availablePriority = (['high', 'medium', 'low'] as const).find(
-          p => newCounts[p] < PRIORITY_LIMITS[p]
+          p => newCounts[p] < PRIORITY_LIMITS[p] && !isPriorityLocked(p, isPro)
         );
         if (availablePriority) {
           setNewTaskPriority(availablePriority);
@@ -454,8 +460,8 @@ export default function Todo() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="low">🟢 Low Priority ({taskCounts.low}/{PRIORITY_LIMITS.low})</SelectItem>
-                  <SelectItem value="medium">🟡 Medium Priority ({taskCounts.medium}/{PRIORITY_LIMITS.medium})</SelectItem>
+                  <SelectItem value="low" disabled={!isPro}>🟢 Low Priority ({taskCounts.low}/{PRIORITY_LIMITS.low}) {!isPro && '🔒'}</SelectItem>
+                  <SelectItem value="medium" disabled={!isPro}>🟡 Medium Priority ({taskCounts.medium}/{PRIORITY_LIMITS.medium}) {!isPro && '🔒'}</SelectItem>
                   <SelectItem value="high">🔴 High Priority ({taskCounts.high}/{PRIORITY_LIMITS.high})</SelectItem>
                 </SelectContent>
               </Select>
@@ -499,7 +505,13 @@ export default function Todo() {
                 </span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-1.5 px-2 pb-3">
+            <CardContent className="relative space-y-1.5 px-2 pb-3">
+              {isPriorityLocked(priority, isPro) && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-1 rounded-b-lg bg-background/60 backdrop-blur-sm text-center">
+                  <span className="text-sm font-medium">🔒 Pro only</span>
+                  <a href="/pricing" className="text-xs text-primary underline">Upgrade to unlock</a>
+                </div>
+              )}
               {tasks.filter(task => task.priority === priority).length === 0 ? (
                 <div className="text-center py-4">
                   <p className="text-sm text-muted-foreground">No {priority} priority tasks yet</p>
@@ -613,8 +625,8 @@ export default function Todo() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="week">1 Week</SelectItem>
-                  <SelectItem value="month">1 Month</SelectItem>
-                  <SelectItem value="3months">3 Months</SelectItem>
+                  <SelectItem value="month" disabled={!isPro}>1 Month {!isPro && '🔒 Pro'}</SelectItem>
+                  <SelectItem value="3months" disabled={!isPro}>3 Months {!isPro && '🔒 Pro'}</SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="ghost" size="icon" className="h-8 w-8" disabled={periodOffset === 0} onClick={() => setPeriodOffset((o) => Math.max(0, o - 1))} aria-label="Next period">

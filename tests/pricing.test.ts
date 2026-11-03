@@ -18,3 +18,13 @@ describe('DirectionLess pricing', () => {
     expect(PRICING_PLANS.find((plan) => plan.id === 'lifetime')).toMatchObject({ duration: 'One-time', priceInr: 999 });
   });
 });
+
+describe('Free plan gating', () => {
+  test('free users can add only High priority tasks', async () => {
+    const { isPriorityLocked } = await import('../src/lib/plan-gating');
+    expect(isPriorityLocked('high', false)).toBe(false);
+    expect(isPriorityLocked('medium', false)).toBe(true);
+    expect(isPriorityLocked('low', false)).toBe(true);
+    expect(isPriorityLocked('low', true)).toBe(false);
+  });
+});

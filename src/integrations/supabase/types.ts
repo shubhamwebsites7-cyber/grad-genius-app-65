@@ -176,6 +176,42 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_plans: {
+        Row: {
+          duration: string
+          featured: boolean
+          free: boolean
+          id: string
+          name: string
+          price_inr: number
+          price_usd: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          duration: string
+          featured?: boolean
+          free?: boolean
+          id: string
+          name: string
+          price_inr?: number
+          price_usd?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          duration?: string
+          featured?: boolean
+          free?: boolean
+          id?: string
+          name?: string
+          price_inr?: number
+          price_usd?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           completed: boolean
@@ -250,6 +286,39 @@ export type Database = {
         Update: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_subscriptions: {
+        Row: {
+          created_at: string
+          ends_at: string | null
+          id: string
+          plan_code: string
+          started_at: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          plan_code?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          plan_code?: string
+          started_at?: string
+          status?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: []

@@ -10,6 +10,7 @@ import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, CalendarIcon, Timer 
 import { addDays } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserPlan } from '@/hooks/useUserPlan';
 import { toast } from '@/hooks/use-toast';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Legend, Tooltip, CartesianGrid } from 'recharts';
 import { notifyEvent } from '@/lib/notifications/scheduler';
@@ -120,7 +121,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
   const dayStart = new Date(`${dateStr}T00:00:00`).getTime();
   const dayMs = 24 * 60 * 60 * 1000;
   const [elapsedFrac, setElapsedFrac] = useState<number | null>(() => dayElapsedFraction(dateStr));
-  const highlightedBlock = elapsedFrac === null ? null : Math.floor(new Date().getHours() / 3);
+  const highlightedBlock = elapsedFrac === null ? null : new Date().getHours();
 
   // Keep the "day over" fade in sync with the current time (refresh every 30s).
   useEffect(() => {
@@ -184,8 +185,8 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
         const outerRadius = tr + 9;
         const innerRadius = tr - 9;
         // Span from just inside the block's first hour to just inside the next block's first hour from hour 0 to hour 3.
-        const startAngle = -Math.PI / 2 + ((highlightedBlock * 3) / 24) * 2 * Math.PI;
-        const endAngle = -Math.PI / 2 + ((highlightedBlock * 3 + 3) / 24) * 2 * Math.PI;
+        const startAngle = -Math.PI / 2 + (highlightedBlock / 24) * 2 * Math.PI;
+        const endAngle = -Math.PI / 2 + ((highlightedBlock + 1) / 24) * 2 * Math.PI;
         const point = (radius: number, angle: number) => ({
           x: cx + radius * Math.cos(angle),
           y: cy + radius * Math.sin(angle),
@@ -231,9 +232,17 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
           </text>
         );
       })}
-      <text x="50%" y="48%" textAnchor="middle" className="fill-foreground" fontSize="22" fontWeight="700">
-        {Math.max(0, Math.round(arcs.reduce((acc, a) => acc + (a.end - a.start) * 24 * 60, 0)))}m
-      </text>
+      {(() => {
+        const total = Math.max(0, Math.round(arcs.reduce((acc, a) => acc + (a.end - a.start) * 24 * 60, 0)));
+        const h = Math.floor(total / 60);
+        const m = total % 60;
+        const label = h > 0 ? `${h} ${h === 1 ? 'Hour' : 'Hours'} ${m} ${m === 1 ? 'Minute' : 'Minutes'}` : `${m} ${m === 1 ? 'Minute' : 'Minutes'}`;
+        return (
+          <text x="50%" y="48%" textAnchor="middle" className="fill-foreground" fontSize={h > 0 ? 15 : 20} fontWeight="700">
+            {label}
+          </text>
+        );
+      })()}
       <text x="50%" y="58%" textAnchor="middle" className="fill-muted-foreground" fontSize="11">
         tracked today
       </text>
@@ -243,6 +252,7 @@ function DayRing({ sessions, dateStr }: { sessions: PomoSession[]; dateStr: stri
 
 export default function Pomodoro() {
   const { user } = useAuth();
+  const { isPro } = useUserPlan();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [preset, setPreset] = useState<PresetKey>('classic');
@@ -718,8 +728,8 @@ export default function Pomodoro() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="7d">1 Week</SelectItem>
-                  <SelectItem value="1m">1 Month</SelectItem>
-                  <SelectItem value="3m">3 Months</SelectItem>
+                  <SelectItem value="1m" disabled={!isPro}>1 Month {!isPro && '🔒 Pro'}</SelectItem>
+                  <SelectItem value="3m" disabled={!isPro}>3 Months {!isPro && '🔒 Pro'}</SelectItem>
                 </SelectContent>
               </Select>
               <Button variant="ghost" size="icon" className="h-8 w-8" disabled={chartOffset === 0} onClick={() => setChartOffset((o) => Math.max(0, o - 1))} aria-label="Next period">
