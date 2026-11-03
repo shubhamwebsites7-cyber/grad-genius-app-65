@@ -212,7 +212,7 @@ export default function Todo() {
       } else {
         // Find next available priority
         const availablePriority = (['high', 'medium', 'low'] as const).find(
-          p => newCounts[p] < PRIORITY_LIMITS[p]
+          p => newCounts[p] < PRIORITY_LIMITS[p] && !isPriorityLocked(p, isPro)
         );
         if (availablePriority) {
           setNewTaskPriority(availablePriority);

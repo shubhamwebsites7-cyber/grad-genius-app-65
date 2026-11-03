@@ -44,50 +44,67 @@ function DayLiquidWidget() {
   const remaining = Math.max(0, 24 - elapsedHours);
   const levelPct = (remaining / 24) * 100;
 
-  const hourMarks = [24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2, 0];
+  const hourMarks = Array.from({ length: 25 }, (_, i) => i);
 
   return (
     <div className="hidden lg:block px-2 pb-3">
-      <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/40 p-2">
-        <div className="mb-1.5 flex items-center justify-between text-[10px]">
+      <div className="p-2">
+        <div className="mb-2 flex items-center justify-between text-[10px]">
           <span className="text-muted-foreground">Day remaining</span>
-          <span className="font-medium tabular-nums text-foreground">{remaining.toFixed(1)}h left</span>
+          <span className="font-medium tabular-nums text-foreground">
+            {Math.floor(remaining)}h {Math.round((remaining % 1) * 60)}m
+          </span>
         </div>
-        <div className="flex items-stretch gap-1.5">
-          {/* 0-24 hour numbering, 0 at the bottom like the liquid level */}
-          <div className="relative flex w-5 flex-col justify-between py-px text-right" aria-hidden="true">
+        <div className="mx-auto flex w-fit items-stretch gap-1">
+          {/* Every hour 0-24, positioned by percentage so labels never overlap */}
+          <div className="relative h-72 w-5 mt-4" aria-hidden="true">
             {hourMarks.map((h) => (
-              <span key={h} className="text-[8px] leading-none tabular-nums text-muted-foreground">
+              <span
+                key={h}
+                className="absolute right-0 -translate-y-1/2 text-[8px] leading-none tabular-nums text-muted-foreground"
+                style={{ top: `${100 - (h / 24) * 100}%` }}
+              >
                 {h}
               </span>
             ))}
           </div>
-          {/* Liquid tank */}
-          <div className="relative h-40 flex-1 overflow-hidden rounded-md border border-sidebar-border bg-background/60">
-            <div
-              className="absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear"
-              style={{ height: `${levelPct}%` }}
-            >
-              <div className="absolute inset-0 bg-primary/30" />
-              <div className="absolute inset-x-0 -top-2.5 h-3 w-[200%] animate-liquid-wave">
-                <svg viewBox="0 0 240 12" preserveAspectRatio="none" className="h-full w-full">
-                  <path
-                    d="M0 7 Q 15 1 30 7 T 60 7 T 90 7 T 120 7 T 150 7 T 180 7 T 210 7 T 240 7 V12 H0 Z"
-                    className="fill-primary/40"
-                  />
-                </svg>
+          <div className="flex flex-col items-center">
+            {/* Beaker mouth: rim with a pouring lip */}
+            <div className="relative h-4 w-[72px]">
+              <div className="absolute bottom-0 left-0 right-0 h-1.5 rounded-full border-2 border-sidebar-foreground/40" />
+              <div className="absolute bottom-0.5 -left-1.5 h-2 w-3 rounded-tl-full border-l-2 border-t-2 border-sidebar-foreground/40" />
+            </div>
+            {/* Glass body */}
+            <div className="relative h-72 w-16 overflow-hidden rounded-b-2xl border-2 border-t-0 border-sidebar-foreground/40 bg-background/40">
+              {hourMarks.map((h) => (
+                <div
+                  key={h}
+                  className="absolute left-0 h-px bg-sidebar-foreground/30"
+                  style={{ top: `${100 - (h / 24) * 100}%`, width: h % 6 === 0 ? '40%' : '20%' }}
+                />
+              ))}
+              <div
+                className="absolute inset-x-0 bottom-0 transition-[height] duration-1000 ease-linear"
+                style={{ height: `${levelPct}%` }}
+              >
+                <div className="absolute inset-0 bg-primary/35" />
+                <div className="absolute inset-x-0 -top-2.5 h-3 w-[200%] animate-liquid-wave">
+                  <svg viewBox="0 0 240 12" preserveAspectRatio="none" className="h-full w-full">
+                    <path d="M0 7 Q 15 1 30 7 T 60 7 T 90 7 T 120 7 T 150 7 T 180 7 T 210 7 T 240 7 V12 H0 Z" className="fill-primary/40" />
+                  </svg>
+                </div>
+                <div className="absolute inset-x-0 -top-2 h-2 w-[200%] animate-liquid-wave-slow">
+                  <svg viewBox="0 0 240 8" preserveAspectRatio="none" className="h-full w-full">
+                    <path d="M0 4 Q 20 0 40 4 T 80 4 T 120 4 T 160 4 T 200 4 T 240 4 V8 H0 Z" className="fill-primary/50" />
+                  </svg>
+                </div>
               </div>
-              <div className="absolute inset-x-0 -top-2 h-2 w-[200%] animate-liquid-wave-slow">
-                <svg viewBox="0 0 240 8" preserveAspectRatio="none" className="h-full w-full">
-                  <path
-                    d="M0 4 Q 20 0 40 4 T 80 4 T 120 4 T 160 4 T 200 4 T 240 4 V8 H0 Z"
-                    className="fill-primary/50"
-                  />
-                </svg>
-              </div>
+              {/* Glass shine */}
+              <div className="pointer-events-none absolute inset-y-2 right-2 w-1 rounded-full bg-background/40" />
             </div>
           </div>
         </div>
+        <p className="mt-2 text-center text-[10px] font-mono text-muted-foreground">{Math.round(levelPct)}% of today left</p>
       </div>
     </div>
   );
