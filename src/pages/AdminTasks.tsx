@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AdminPricingEditor } from '@/components/AdminPricingEditor';
 
 type AdminTask = { id: string; display_name: string; title: string; priority: string; completed: boolean };
 
@@ -44,11 +46,18 @@ export default function AdminTasks() {
     <div className="min-h-screen bg-background p-3 sm:p-6 max-w-6xl mx-auto pb-20">
       <div className="flex items-start justify-between gap-3 mb-5">
         <div>
-          <div className="flex items-center gap-2 mb-1"><ShieldCheck className="h-5 w-5 text-primary" /><h1 className="text-2xl font-bold">Today’s tasks</h1></div>
-          <p className="text-sm text-muted-foreground">Admin-only view of what users are completing today.</p>
+          <div className="flex items-center gap-2 mb-1"><ShieldCheck className="h-5 w-5 text-primary" /><h1 className="text-2xl font-bold">Admin panel</h1></div>
+          <p className="text-sm text-muted-foreground">See users' tasks today and manage plan prices.</p>
         </div>
         <Button variant="ghost" size="icon" onClick={() => void load()} disabled={loading} aria-label="Refresh today’s tasks"><RefreshCw className="h-4 w-4" /></Button>
       </div>
+      <Tabs defaultValue="tasks">
+        <TabsList className="mb-4">
+          <TabsTrigger value="tasks">User tasks</TabsTrigger>
+          <TabsTrigger value="pricing">Pricing</TabsTrigger>
+        </TabsList>
+        <TabsContent value="pricing"><AdminPricingEditor /></TabsContent>
+        <TabsContent value="tasks">
       {loading ? (
         <Card><CardContent className="py-10 text-center text-sm text-muted-foreground">Loading today’s tasks…</CardContent></Card>
       ) : tasks.length === 0 ? (
@@ -73,6 +82,8 @@ export default function AdminTasks() {
           ))}
         </div>
       )}
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
