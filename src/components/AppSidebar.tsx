@@ -55,8 +55,7 @@ function DayLiquidWidget() {
             {Math.floor(remaining)}h {Math.round((remaining % 1) * 60)}m
           </span>
         </div>
-        <div className="mx-auto flex w-fit items-stretch gap-1">
-          {/* Every hour 0-24, positioned by percentage so labels never overlap */}
+        <div className="flex w-full items-stretch gap-1">
           <div className="relative h-72 w-5 mt-4" aria-hidden="true">
             {hourMarks.map((h) => (
               <span
@@ -68,19 +67,18 @@ function DayLiquidWidget() {
               </span>
             ))}
           </div>
-          <div className="flex flex-col items-center">
-            {/* Beaker mouth: rim with a pouring lip */}
-            <div className="relative h-4 w-[72px]">
+          <div className="flex flex-1 flex-col items-center">
+            {/* Beaker mouth: wide rim with a pouring lip */}
+            <div className="relative h-4 w-[calc(100%+8px)]">
               <div className="absolute bottom-0 left-0 right-0 h-1.5 rounded-full border-2 border-sidebar-foreground/40" />
               <div className="absolute bottom-0.5 -left-1.5 h-2 w-3 rounded-tl-full border-l-2 border-t-2 border-sidebar-foreground/40" />
             </div>
-            {/* Glass body */}
-            <div className="relative h-72 w-16 overflow-hidden rounded-b-2xl border-2 border-t-0 border-sidebar-foreground/40 bg-background/40">
+            <div className="relative h-72 w-full overflow-hidden rounded-b-3xl border-2 border-t-0 border-sidebar-foreground/40 bg-background/20">
               {hourMarks.map((h) => (
                 <div
                   key={h}
                   className="absolute left-0 h-px bg-sidebar-foreground/30"
-                  style={{ top: `${100 - (h / 24) * 100}%`, width: h % 6 === 0 ? '40%' : '20%' }}
+                  style={{ top: `${100 - (h / 24) * 100}%`, width: h % 6 === 0 ? '30%' : '15%' }}
                 />
               ))}
               <div
@@ -99,8 +97,6 @@ function DayLiquidWidget() {
                   </svg>
                 </div>
               </div>
-              {/* Glass shine */}
-              <div className="pointer-events-none absolute inset-y-2 right-2 w-1 rounded-full bg-background/40" />
             </div>
           </div>
         </div>
