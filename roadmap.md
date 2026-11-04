@@ -26,3 +26,4 @@
 - [x] Save elapsed focus time when leaving the Pomodoro page, keeping the 5-minute minimum rule
 - [x] Enlarge and vertically center the 24h Timeline circle
 - [x] Add the desktop sidebar day-remaining liquid widget with 0-24 hour numbering
+- [x] Goals: choose/update the 3-month period

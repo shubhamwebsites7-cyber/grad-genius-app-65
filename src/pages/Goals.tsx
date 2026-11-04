@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { format, addMonths } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -42,6 +42,31 @@ interface Tip {
 export default function Goals() {
   console.log("Goals component is rendering - updates are working!");
   const { user } = useAuth();
+
+  // 3-month goal period: chosen start month, saved per account in this browser.
+  const periodKey = `directionless_goal_period_${user?.id ?? 'guest'}`;
+  const defaultStart = format(new Date(), 'yyyy-MM');
+  const [periodStart, setPeriodStart] = useState<string>(defaultStart);
+  useEffect(() => {
+    setPeriodStart(localStorage.getItem(periodKey) || defaultStart);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [periodKey]);
+  const savePeriodStart = (v: string) => {
+    setPeriodStart(v);
+    localStorage.setItem(periodKey, v);
+  };
+  const periodOptions = Array.from({ length: 15 }, (_, i) => {
+    const start = addMonths(new Date(new Date().getFullYear(), new Date().getMonth(), 1), i - 2);
+    return {
+      value: format(start, 'yyyy-MM'),
+      label: `${format(start, 'MMM yyyy')} – ${format(addMonths(start, 2), 'MMM yyyy')}`,
+    };
+  });
+  if (!periodOptions.some((o) => o.value === periodStart)) {
+    const [y, m] = periodStart.split('-').map(Number);
+    const start = new Date(y, (m || 1) - 1, 1);
+    periodOptions.unshift({ value: periodStart, label: `${format(start, 'MMM yyyy')} – ${format(addMonths(start, 2), 'MMM yyyy')}` });
+  }
   const [goals, setGoals] = useState<Goal[]>([]);
   const [tips, setTips] = useState<Tip[]>([]);
   const [loading, setLoading] = useState(false);
@@ -339,9 +364,21 @@ export default function Goals() {
         <Card className="flex flex-col h-full">
           <CardHeader>
             <div className="flex items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <CardTitle>Next 3 Month Goals</CardTitle>
-                <p className="text-xs text-muted-foreground mt-1">What you want to achieve in the coming quarter</p>
+                <div className="mt-1 flex items-center gap-2 flex-wrap">
+                  <span className="text-xs text-muted-foreground">Period:</span>
+                  <Select value={periodStart} onValueChange={savePeriodStart}>
+                    <SelectTrigger className="h-7 w-auto gap-1 border-0 bg-muted/60 px-2 text-xs shadow-none focus:ring-0 focus:ring-offset-0">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {periodOptions.map((o) => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <DropdownMenu open={showGoalForm} onOpenChange={(o) => (o ? setShowGoalForm(true) : cancelGoalForm())}>
                 <DropdownMenuTrigger asChild>

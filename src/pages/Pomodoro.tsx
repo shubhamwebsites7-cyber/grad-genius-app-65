@@ -745,21 +745,21 @@ export default function Pomodoro() {
             ))}
           </div>
         </CardHeader>
-        <CardContent className="px-2 sm:px-6">
+        <CardContent className="px-1 pb-2 sm:px-2 sm:pb-4">
           <div className="flex">
             <div className="w-10 shrink-0 h-72 select-none">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={[{ y: 'a', v: 0 }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
                   <XAxis dataKey="y" height={30} tick={false} axisLine={false} tickLine={false} />
-                  <YAxis width={38} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Bar dataKey="v" fill="transparent" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           <div className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none">
-            <div style={{ minWidth: `${Math.max(480, weekData.length * 38)}px` }} className="h-72">
+            <div style={weekData.length <= 7 ? { width: '100%' } : { minWidth: `${weekData.length * 36}px` }} className="h-72">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weekData} margin={{ top: 10, right: 16, left: 0, bottom: 10 }} barCategoryGap="22%">
+                <BarChart data={weekData} margin={{ top: 10, right: 8, left: 8, bottom: 10 }} barCategoryGap="22%">
                   <CartesianGrid strokeDasharray="3 3" opacity={0.25} vertical={false} />
                   <XAxis dataKey="dateKey" tickFormatter={(v: string) => (v ? v.slice(8) : '')} tick={{ fontSize: 11 }} interval={0} height={30} />
                   <YAxis hide domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} allowDataOverflow />
