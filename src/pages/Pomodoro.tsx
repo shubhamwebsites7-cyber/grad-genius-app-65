@@ -747,16 +747,16 @@ export default function Pomodoro() {
         </CardHeader>
         <CardContent className="px-1 pb-2 sm:px-2 sm:pb-4">
           <div className="flex">
-            <div className="w-10 shrink-0 h-72 select-none">
+            <div className="w-10 shrink-0 h-72 select-none pointer-events-none outline-none [&_*]:outline-none">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={[{ y: 'a', v: 0 }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
                   <XAxis dataKey="y" height={30} tick={false} axisLine={false} tickLine={false} />
-                  <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Bar dataKey="v" fill="transparent" isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          <div className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none">
+          <div key={`${chartPeriod}-${chartOffset}`} className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none">
             <div style={weekData.length <= 7 ? { width: '100%' } : { minWidth: `${weekData.length * 36}px` }} className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={weekData} margin={{ top: 10, right: 8, left: 8, bottom: 10 }} barCategoryGap="22%">
