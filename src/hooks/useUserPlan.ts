@@ -35,4 +35,4 @@ export function useUserPlan() {
 }
 
 /** Free users may only add tasks in High priority. */
-export const isPriorityLocked = (priority: 'high' | 'medium' | 'low', isPro: boolean) => !isPro && priority !== 'high';
+export { isPriorityLocked } from '@/lib/plan-gating';
