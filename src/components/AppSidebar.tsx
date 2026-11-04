@@ -66,9 +66,6 @@ function DayLiquidWidget() {
             ))}
           </div>
           <div className="relative flex-1">
-            {/* Open mouth: lips curl outward on both sides */}
-            <span className="pointer-events-none absolute -left-[7px] -top-[2px] h-2 w-2 rounded-tr-full border-r-2 border-t-2 border-sidebar-foreground/40" />
-            <span className="pointer-events-none absolute -right-[7px] -top-[2px] h-2 w-2 rounded-tl-full border-l-2 border-t-2 border-sidebar-foreground/40" />
             <div className="relative h-72 w-full overflow-hidden rounded-b-2xl border-2 border-t-0 border-sidebar-foreground/40 bg-background/60 shadow-inner">
               {hourMarks.map((h) => (
                 <div

@@ -362,7 +362,7 @@ export default function Todo() {
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'high': return 'text-red-600';
-      case 'medium': return 'text-yellow-600';
+      case 'medium': return 'text-amber-700 dark:text-amber-400';
       case 'low': return 'text-green-600';
       default: return 'text-gray-600';
     }
@@ -637,16 +637,16 @@ export default function Todo() {
         </CardHeader>
         <CardContent className="px-1 pb-2 sm:px-2 sm:pb-4">
           <div className="flex">
-            <div className="w-10 shrink-0 h-56 sm:h-72 select-none">
+            <div className="w-10 shrink-0 h-56 sm:h-72 select-none pointer-events-none outline-none [&_*]:outline-none">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={[{ y: 'a', v: 0 }]} margin={{ top: 10, right: 0, left: 0, bottom: 10 }}>
                   <XAxis dataKey="y" height={40} tick={false} axisLine={false} tickLine={false} />
-                  <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis width={36} domain={[0, 10]} ticks={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]} interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} />
                   <Line dataKey="v" stroke="transparent" dot={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          <div className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none focus:outline-none">
+          <div key={`${period}-${periodOffset}`} className="flex-1 min-w-0 overflow-x-auto [&_.recharts-wrapper_*]:outline-none [&_.recharts-surface]:outline-none focus:outline-none">
             <div
               style={
                 progressData.length <= 7
