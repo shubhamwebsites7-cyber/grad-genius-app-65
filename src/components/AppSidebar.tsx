@@ -48,37 +48,33 @@ function DayLiquidWidget() {
 
   return (
     <div className="hidden lg:block px-2 pb-3">
-      <div className="p-2">
-        <div className="mb-2 flex items-center justify-between text-[10px]">
-          <span className="text-muted-foreground">Day remaining</span>
-          <span className="font-medium tabular-nums text-foreground">
-            {Math.floor(remaining)}h {Math.round((remaining % 1) * 60)}m
-          </span>
+      <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/40 p-3 shadow-sm">
+        <div className="mb-3 flex items-center justify-between text-[11px]">
+          <span className="font-medium text-primary">Day remaining</span>
+          <span className="font-semibold tabular-nums text-sidebar-foreground">{remaining.toFixed(1)}h left</span>
         </div>
-        <div className="flex w-full items-stretch gap-1">
-          <div className="relative h-72 w-5 mt-4" aria-hidden="true">
+        <div className="flex w-full items-stretch gap-1.5">
+          <div className="relative h-72 w-5 select-none" aria-hidden="true">
             {hourMarks.map((h) => (
               <span
                 key={h}
-                className="absolute right-0 -translate-y-1/2 text-[8px] leading-none tabular-nums text-muted-foreground"
+                className="absolute right-0.5 -translate-y-1/2 text-[8px] leading-none tabular-nums text-muted-foreground"
                 style={{ top: `${100 - (h / 24) * 100}%` }}
               >
                 {h}
               </span>
             ))}
           </div>
-          <div className="flex flex-1 flex-col items-center">
-            {/* Beaker mouth: wide rim with a pouring lip */}
-            <div className="relative h-4 w-[calc(100%+8px)]">
-              <div className="absolute bottom-0 left-0 right-0 h-1.5 rounded-full border-2 border-sidebar-foreground/40" />
-              <div className="absolute bottom-0.5 -left-1.5 h-2 w-3 rounded-tl-full border-l-2 border-t-2 border-sidebar-foreground/40" />
-            </div>
-            <div className="relative h-72 w-full overflow-hidden rounded-b-3xl border-2 border-t-0 border-sidebar-foreground/40 bg-background/20">
+          <div className="relative flex-1">
+            {/* Open mouth: lips curl outward on both sides */}
+            <span className="pointer-events-none absolute -left-[7px] -top-[2px] h-2 w-2 rounded-tr-full border-r-2 border-t-2 border-sidebar-foreground/40" />
+            <span className="pointer-events-none absolute -right-[7px] -top-[2px] h-2 w-2 rounded-tl-full border-l-2 border-t-2 border-sidebar-foreground/40" />
+            <div className="relative h-72 w-full overflow-hidden rounded-b-2xl border-2 border-t-0 border-sidebar-foreground/40 bg-background/60 shadow-inner">
               {hourMarks.map((h) => (
                 <div
                   key={h}
-                  className="absolute left-0 h-px bg-sidebar-foreground/30"
-                  style={{ top: `${100 - (h / 24) * 100}%`, width: h % 6 === 0 ? '30%' : '15%' }}
+                  className="absolute left-0 h-px bg-sidebar-foreground/20"
+                  style={{ top: `${100 - (h / 24) * 100}%`, width: h % 6 === 0 ? '28%' : '14%' }}
                 />
               ))}
               <div
@@ -100,7 +96,6 @@ function DayLiquidWidget() {
             </div>
           </div>
         </div>
-        <p className="mt-2 text-center text-[10px] font-mono text-muted-foreground">{Math.round(levelPct)}% of today left</p>
       </div>
     </div>
   );
