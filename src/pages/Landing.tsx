@@ -52,7 +52,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 border-b bg-background/85 backdrop-blur-md">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
@@ -64,8 +64,11 @@ export default function Landing() {
             </div>
 
             {/* Desktop Navigation */}
-            <div className="hidden sm:flex items-center gap-4">
-              <Link to="/pricing"><Button variant="ghost" size="sm">Pricing</Button></Link>
+            <div className="hidden md:flex items-center gap-1 text-sm font-medium text-muted-foreground">
+              <a href="#features" className="px-3 py-2 rounded-lg hover:text-foreground hover:bg-muted transition-colors">Features</a>
+              <a href="#how" className="px-3 py-2 rounded-lg hover:text-foreground hover:bg-muted transition-colors">How it works</a>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
               <ThemeToggle />
               <Link to="/auth">
                 <Button variant="ghost" size="sm">Login</Button>
@@ -95,9 +98,6 @@ export default function Landing() {
           {/* Mobile Menu Dropdown */}
           {mobileMenuOpen && (
             <div className="sm:hidden border-t bg-background py-4 space-y-3">
-              <Link to="/pricing" onClick={() => setMobileMenuOpen(false)}>
-                <Button variant="ghost" className="w-full justify-center">Pricing</Button>
-              </Link>
               <Link to="/auth" onClick={() => setMobileMenuOpen(false)}>
                 <Button variant="ghost" className="w-full justify-center">
                   Login
@@ -156,7 +156,7 @@ export default function Landing() {
       </section>
 
       {/* Features */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-3 text-foreground">Everything you need. Nothing you don't.</h2>
@@ -167,7 +167,7 @@ export default function Landing() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {features.map((feature, index) => (
-              <Card key={index} className="border bg-card hover:border-primary/40 transition-colors">
+              <Card key={index} className="border bg-card">
                 <CardContent className="p-6">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                     <feature.icon className="h-5 w-5 text-primary" />
@@ -182,7 +182,7 @@ export default function Landing() {
       </section>
 
       {/* Why */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t bg-muted/30">
+      <section id="how" className="py-20 px-4 sm:px-6 lg:px-8 border-t bg-muted/30">
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-6">
           {[
             { icon: Smartphone, title: 'Install as an app', desc: 'Works on the web, installs as a PWA, and ships to Android via TWA.' },
