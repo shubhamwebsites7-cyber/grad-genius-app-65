@@ -156,7 +156,7 @@ export default function Landing() {
       </section>
 
       {/* Features */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold mb-3 text-foreground">Everything you need. Nothing you don't.</h2>
@@ -182,7 +182,7 @@ export default function Landing() {
       </section>
 
       {/* Why */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 border-t bg-muted/30">
+      <section id="how" className="py-20 px-4 sm:px-6 lg:px-8 border-t bg-muted/30">
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-6">
           {[
             { icon: Smartphone, title: 'Install as an app', desc: 'Works on the web, installs as a PWA, and ships to Android via TWA.' },
