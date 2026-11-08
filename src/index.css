@@ -62,9 +62,18 @@
     --sidebar-accent-foreground: 200 25% 15%;
     --sidebar-border: 180 18% 80%;
     --sidebar-ring: 174 70% 35%;
+
+    --btn-primary-shadow: 174 85% 22%;
+    --btn-accent-shadow: 15 90% 38%;
+    --btn-secondary-shadow: 180 18% 70%;
+    --btn-destructive-shadow: 0 80% 38%;
   }
 
   .dark {
+    --btn-primary-shadow: 172 80% 24%;
+    --btn-accent-shadow: 14 90% 36%;
+    --btn-secondary-shadow: 210 20% 3%;
+    --btn-destructive-shadow: 0 80% 30%;
     --background: 210 28% 5%;
     --foreground: 180 15% 94%;
 
