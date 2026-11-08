@@ -4,6 +4,7 @@
 SET FOREIGN_KEY_CHECKS = 0;
 
 SOURCE database/mysql/users.sql;
+SOURCE database/mysql/user_roles.sql;
 SOURCE database/mysql/todos.sql;
 SOURCE database/mysql/goals.sql;
 SOURCE database/mysql/pomodoro_sessions.sql;
