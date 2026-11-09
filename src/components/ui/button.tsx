@@ -10,13 +10,13 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_4px_0_0_hsl(var(--btn-primary-shadow))] hover:-translate-y-px hover:shadow-[0_5px_0_0_hsl(var(--btn-primary-shadow))] active:translate-y-[3px] active:shadow-[0_1px_0_0_hsl(var(--btn-primary-shadow))]",
+          "bg-primary text-primary-foreground shadow-[0_4px_0_0_hsl(var(--btn-primary-shadow))] active:translate-y-[3px] active:shadow-[0_1px_0_0_hsl(var(--btn-primary-shadow))]",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-[0_4px_0_0_hsl(var(--btn-destructive-shadow))] hover:-translate-y-px hover:shadow-[0_5px_0_0_hsl(var(--btn-destructive-shadow))] active:translate-y-[3px] active:shadow-[0_1px_0_0_hsl(var(--btn-destructive-shadow))]",
+          "bg-destructive text-destructive-foreground shadow-[0_4px_0_0_hsl(var(--btn-destructive-shadow))] active:translate-y-[3px] active:shadow-[0_1px_0_0_hsl(var(--btn-destructive-shadow))]",
         outline:
-          "border border-input bg-card shadow-[0_3px_0_0_hsl(var(--btn-secondary-shadow))] hover:-translate-y-px hover:shadow-[0_4px_0_0_hsl(var(--btn-secondary-shadow))] active:translate-y-[2px] active:shadow-[0_1px_0_0_hsl(var(--btn-secondary-shadow))]",
+          "border border-input bg-card shadow-[0_3px_0_0_hsl(var(--btn-secondary-shadow))] active:translate-y-[2px] active:shadow-[0_1px_0_0_hsl(var(--btn-secondary-shadow))]",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-[0_4px_0_0_hsl(var(--btn-secondary-shadow))] hover:-translate-y-px hover:shadow-[0_5px_0_0_hsl(var(--btn-secondary-shadow))] active:translate-y-[3px] active:shadow-[0_1px_0_0_hsl(var(--btn-secondary-shadow))]",
+          "bg-secondary text-secondary-foreground shadow-[0_4px_0_0_hsl(var(--btn-secondary-shadow))] active:translate-y-[3px] active:shadow-[0_1px_0_0_hsl(var(--btn-secondary-shadow))]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
