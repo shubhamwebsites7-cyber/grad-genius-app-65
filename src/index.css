@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -129,15 +129,15 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Manrope', system-ui, sans-serif;
-    font-feature-settings: "ss01", "cv11";
+    font-family: 'Sniglet', system-ui, sans-serif;
+    
     background-image:
       radial-gradient(900px 500px at 85% -10%, hsl(var(--primary) / 0.08), transparent 60%),
       radial-gradient(700px 400px at -10% 110%, hsl(var(--accent) / 0.05), transparent 60%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4, .font-display {
-    font-family: 'Space Grotesk', 'Manrope', sans-serif;
+    font-family: 'Sniglet', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
   ::selection { background: hsl(var(--primary) / 0.3); }
