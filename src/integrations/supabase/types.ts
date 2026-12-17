@@ -18,30 +18,48 @@ export type Database = {
         Row: {
           completed: boolean
           created_at: string
+          end_month: string | null
           id: string
-          priority: string
+          learnings: string | null
+          month: number | null
+          period: string | null
+          priority: string | null
+          start_month: string | null
           title: string
           updated_at: string
           user_id: string
+          year: number | null
         }
         ComputedFields: never
         Insert: {
           completed?: boolean
           created_at?: string
+          end_month?: string | null
           id?: string
-          priority?: string
+          learnings?: string | null
+          month?: number | null
+          period?: string | null
+          priority?: string | null
+          start_month?: string | null
           title: string
           updated_at?: string
           user_id: string
+          year?: number | null
         }
         Update: {
           completed?: boolean
           created_at?: string
+          end_month?: string | null
           id?: string
-          priority?: string
+          learnings?: string | null
+          month?: number | null
+          period?: string | null
+          priority?: string | null
+          start_month?: string | null
           title?: string
           updated_at?: string
           user_id?: string
+          year?: number | null
         }
         Relationships: []
       }
@@ -73,6 +91,52 @@ export type Database = {
           updated_at?: string
           user_id?: string
           weight_goal?: number | null
+        }
+        Relationships: []
+      }
+      journey_records: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          end_month: number | null
+          end_year: number | null
+          id: string
+          start_month: number | null
+          start_year: number
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          end_month?: number | null
+          end_year?: number | null
+          id?: string
+          start_month?: number | null
+          start_year: number
+          status?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          end_month?: number | null
+          end_year?: number | null
+          id?: string
+          start_month?: number | null
+          start_year?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
