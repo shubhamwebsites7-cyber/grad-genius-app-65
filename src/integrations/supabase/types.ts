@@ -318,26 +318,32 @@ export type Database = {
       }
       tips: {
         Row: {
+          color: string
           created_at: string
           description: string | null
           id: string
+          is_pinned: boolean
           title: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          color?: string
           created_at?: string
           description?: string | null
           id?: string
+          is_pinned?: boolean
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          color?: string
           created_at?: string
           description?: string | null
           id?: string
+          is_pinned?: boolean
           title?: string
           updated_at?: string
           user_id?: string

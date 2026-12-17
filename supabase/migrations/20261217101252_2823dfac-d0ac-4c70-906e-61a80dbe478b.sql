@@ -1,0 +1,2 @@
+ALTER TABLE public.tips ADD COLUMN IF NOT EXISTS is_pinned boolean NOT NULL DEFAULT false;
+ALTER TABLE public.tips ADD COLUMN IF NOT EXISTS color text NOT NULL DEFAULT 'teal';
