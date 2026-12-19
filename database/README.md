@@ -10,6 +10,7 @@ users.sql                  # users (auth) + profiles
 user_roles.sql             # user_roles (admin | user) + admin seed
 todos.sql                  # tasks (daily todos)
 goals.sql                  # goal (priority goals), goals (weight target, legacy), tips
+journey_records.sql        # dated past/current/future goals and work history
 pomodoro_sessions.sql      # focus + break sessions
 notification_settings.sql  # reminder toggles + language
 subscriptions.sql          # subscription_plans (INR/USD) + user_subscriptions
@@ -26,9 +27,10 @@ Install: `mysql -u root -p directionless < database/mysql/install.sql`
 | profiles | Settings name, leaderboard display name | user_id, email, name |
 | user_roles | Admin panel access | user_id, role ENUM(admin,user) |
 | tasks | Todo page, Pomodoro task picker, leaderboard | user_id, title, priority ENUM(high,medium,low), completed, date |
-| goal | Goals page (priority goals) | user_id, title, priority, completed |
+| goal | Legacy priority-goal rows retained for compatibility | user_id, title, priority, completed |
 | goals | Legacy weight target — not used by UI, keep for data compatibility | user_id, title, weight_goal, completed |
-| tips | Goals page "Things To Remember" | user_id, title, description |
+| journey_records | Goals page: dated past/current/future goals and work journey | user_id, start/end year/month, category, title, description, status |
+| tips | Separate Sticky Notes page | user_id, title, description, color, is_pinned |
 | pomodoro_sessions | Pomodoro timeline + chart | user_id, task_id NULL, priority ENUM(high,medium,low,break), started_at, ended_at, duration_seconds, date |
 | notification_settings | Settings > Notifications | user_id PK, enable_all, morning, todo, pomodoro, motivational, language ENUM(english,hindi) |
 | subscription_plans | Pricing page, admin price editor | id (free-month, six-months, twelve-months, lifetime), name, duration, price_inr, price_usd, featured, free, sort_order |
@@ -69,7 +71,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/tasks/{task}',   [TaskController::class, 'update']);
     Route::delete('/tasks/{task}',  [TaskController::class, 'destroy']);
 
-    Route::apiResource('goal', GoalController::class)->except('show');
+    Route::apiResource('journey-records', JourneyRecordController::class)->except('show');
+    // Existing goal rows are legacy compatibility data; the current Goals UI uses journey-records.
     Route::apiResource('tips', TipController::class)->except('show');
 
     Route::get('/pomodoro/sessions',  [PomodoroController::class, 'index']); // ?date= | ?from=&to=
@@ -103,7 +106,9 @@ Route::middleware('auth:sanctum')->group(function () {
 - `PATCH /tasks/{id}` `{title?, priority?, completed?}`
 - `POST /tasks/copy-next-day` copies all tasks of `from_date` to `from_date + 1` with `completed=false`.
 
-**Goals** — `goal` rows `{id, title, priority, completed}`; tips `{id, title, description}`.
+**Goals journey** — `journey_records` rows `{id, start_year, start_month, end_year, end_month, category, title, description, status}`. `description` stores point-wise notes separated by newlines. Scope every query to the authenticated user; support create, update and delete. The UI filters selected current month ranges and groups completed historical records by year.
+
+**Sticky Notes** — `tips` rows `{id, title, description, color, is_pinned}`. Scope CRUD to the authenticated user; return pinned notes first.
 
 **Pomodoro**
 - `POST /pomodoro/sessions` `{task_id?, priority, started_at, ended_at, duration_seconds}`.

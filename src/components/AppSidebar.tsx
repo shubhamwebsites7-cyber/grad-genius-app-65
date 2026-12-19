@@ -1,6 +1,6 @@
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { CheckSquare, Target, Timer, LogOut, LogIn, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon } from 'lucide-react';
+import { CheckSquare, Target, Timer, LogOut, LogIn, Download, PanelLeft, Trophy, ShieldCheck, Settings as SettingsIcon, StickyNote } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -26,6 +26,7 @@ const items = [
   { title: 'Pomodoro', url: '/dashboard/pomodoro', icon: Timer },
   { title: 'Leaderboard', url: '/dashboard/leaderboard', icon: Trophy },
   { title: 'Goals', url: '/dashboard/goals', icon: Target },
+  { title: 'Sticky Notes', url: '/dashboard/notes', icon: StickyNote },
   { title: 'Settings', url: '/dashboard/settings', icon: SettingsIcon },
 ];
 
@@ -122,7 +123,7 @@ export function AppSidebar() {
   }, [user]);
 
   const visibleItems = isAdmin
-    ? [...items.slice(0, 4), { title: 'Admin tasks', url: '/dashboard/admin-tasks', icon: ShieldCheck }, items[4]]
+    ? [...items.slice(0, 4), { title: 'Admin tasks', url: '/dashboard/admin-tasks', icon: ShieldCheck }, ...items.slice(4)]
     : items;
 
   const isActive = (url: string) =>

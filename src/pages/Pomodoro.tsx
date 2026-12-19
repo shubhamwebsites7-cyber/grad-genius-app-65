@@ -584,9 +584,9 @@ export default function Pomodoro() {
           <CardContent className="space-y-4">
             <div>
               <label className="text-sm font-medium mb-2 block">Task</label>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2 rounded-xl border bg-card/60 px-3 py-1.5">
                 <Select value={selectedTaskId ?? ''} onValueChange={(v) => setSelectedTaskId(v || null)}>
-                  <SelectTrigger className="flex-1 border-0 shadow-none bg-muted/50 focus:ring-0 focus:ring-offset-0">
+                  <SelectTrigger className="h-8 flex-1 border-0 bg-transparent px-0 shadow-none focus:ring-0 focus:ring-offset-0">
                     <SelectValue placeholder="Choose a task..." />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
@@ -607,7 +607,7 @@ export default function Pomodoro() {
                   <Checkbox
                     checked={selectedTask.completed}
                     onCheckedChange={completeSelectedTask}
-                    className="self-center rounded-none h-4 w-4"
+                    className="h-4 w-4 shrink-0 rounded-sm"
                     aria-label={selectedTask.completed ? 'Mark incomplete' : 'Mark complete'}
                   />
                 )}

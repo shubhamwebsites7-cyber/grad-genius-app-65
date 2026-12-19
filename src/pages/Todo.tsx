@@ -547,7 +547,7 @@ export default function Todo() {
                           <Checkbox
                             checked={task.completed}
                             onCheckedChange={(checked) => toggleTask(task.id, checked as boolean)}
-                            className="ml-auto rounded-none h-4 w-4"
+                            className="ml-auto rounded-sm h-4 w-4"
                           />
                           <button
                             type="button"

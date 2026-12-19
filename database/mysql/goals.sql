@@ -1,4 +1,4 @@
--- 1) Productivity goals (used by the Goals page, with priority)
+-- 1) Legacy productivity goals (kept for compatibility; the Goals page uses journey_records)
 CREATE TABLE IF NOT EXISTS goal (
   id CHAR(36) NOT NULL PRIMARY KEY,
   user_id CHAR(36) NOT NULL,

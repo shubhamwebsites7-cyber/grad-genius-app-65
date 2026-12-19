@@ -14,6 +14,7 @@ import Pomodoro from "./pages/Pomodoro";
 import Leaderboard from "./pages/Leaderboard";
 import AdminTasks from "./pages/AdminTasks";
 import Settings from "./pages/Settings";
+import Notes from "./pages/Notes";
 import NotFound from "./pages/NotFound";
 import Pricing from "./pages/Pricing";
 
@@ -40,6 +41,7 @@ const App = () => (
             <Route index element={<Todo />} />
             <Route path="todo" element={<Todo />} />
             <Route path="goals" element={<Goals />} />
+            <Route path="notes" element={<Notes />} />
             <Route path="pomodoro" element={<Pomodoro />} />
             <Route path="leaderboard" element={<Leaderboard />} />
             <Route path="admin-tasks" element={<AdminTasks />} />
