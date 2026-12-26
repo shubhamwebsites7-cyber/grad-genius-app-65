@@ -10,284 +10,39 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "13.0.4"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
-      goal: {
-        Row: {
-          completed: boolean
-          created_at: string
-          end_month: string | null
-          id: string
-          learnings: string | null
-          month: number | null
-          period: string | null
-          priority: string | null
-          start_month: string | null
-          title: string
-          updated_at: string
-          user_id: string
-          year: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          completed?: boolean
-          created_at?: string
-          end_month?: string | null
-          id?: string
-          learnings?: string | null
-          month?: number | null
-          period?: string | null
-          priority?: string | null
-          start_month?: string | null
-          title: string
-          updated_at?: string
-          user_id: string
-          year?: number | null
-        }
-        Update: {
-          completed?: boolean
-          created_at?: string
-          end_month?: string | null
-          id?: string
-          learnings?: string | null
-          month?: number | null
-          period?: string | null
-          priority?: string | null
-          start_month?: string | null
-          title?: string
-          updated_at?: string
-          user_id?: string
-          year?: number | null
-        }
-        Relationships: []
-      }
-      goals: {
-        Row: {
-          completed: boolean | null
-          created_at: string
-          id: string
-          title: string | null
-          updated_at: string
-          user_id: string
-          weight_goal: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          completed?: boolean | null
-          created_at?: string
-          id?: string
-          title?: string | null
-          updated_at?: string
-          user_id: string
-          weight_goal?: number | null
-        }
-        Update: {
-          completed?: boolean | null
-          created_at?: string
-          id?: string
-          title?: string | null
-          updated_at?: string
-          user_id?: string
-          weight_goal?: number | null
-        }
-        Relationships: []
-      }
-      journey_records: {
-        Row: {
-          category: string
-          created_at: string
-          description: string | null
-          end_month: number | null
-          end_year: number | null
-          id: string
-          start_month: number | null
-          start_year: number
-          status: string
-          title: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          category?: string
-          created_at?: string
-          description?: string | null
-          end_month?: number | null
-          end_year?: number | null
-          id?: string
-          start_month?: number | null
-          start_year: number
-          status?: string
-          title: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          category?: string
-          created_at?: string
-          description?: string | null
-          end_month?: number | null
-          end_year?: number | null
-          id?: string
-          start_month?: number | null
-          start_year?: number
-          status?: string
-          title?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      notification_settings: {
-        Row: {
-          created_at: string
-          enable_all: boolean
-          language: string
-          morning: boolean
-          motivational: boolean
-          pomodoro: boolean
-          todo: boolean
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          enable_all?: boolean
-          language?: string
-          morning?: boolean
-          motivational?: boolean
-          pomodoro?: boolean
-          todo?: boolean
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          enable_all?: boolean
-          language?: string
-          morning?: boolean
-          motivational?: boolean
-          pomodoro?: boolean
-          todo?: boolean
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      pomodoro_sessions: {
-        Row: {
-          created_at: string
-          date: string
-          duration_seconds: number
-          ended_at: string
-          id: string
-          priority: string
-          started_at: string
-          task_id: string | null
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          date?: string
-          duration_seconds: number
-          ended_at: string
-          id?: string
-          priority: string
-          started_at: string
-          task_id?: string | null
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          date?: string
-          duration_seconds?: number
-          ended_at?: string
-          id?: string
-          priority?: string
-          started_at?: string
-          task_id?: string | null
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           created_at: string
-          email: string
+          email: string | null
+          full_name: string | null
           id: string
-          name: string | null
-          updated_at: string
-          user_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          email: string
-          id?: string
-          name?: string | null
-          updated_at?: string
-          user_id: string
+          email?: string | null
+          full_name?: string | null
+          id: string
         }
         Update: {
           created_at?: string
-          email?: string
+          email?: string | null
+          full_name?: string | null
           id?: string
-          name?: string | null
-          updated_at?: string
-          user_id?: string
         }
         Relationships: []
       }
-      subscription_plans: {
+      todos: {
         Row: {
-          duration: string
-          featured: boolean
-          free: boolean
-          id: string
-          name: string
-          price_inr: number
-          price_usd: number
-          sort_order: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          duration: string
-          featured?: boolean
-          free?: boolean
-          id: string
-          name: string
-          price_inr?: number
-          price_usd?: number
-          sort_order?: number
-          updated_at?: string
-        }
-        Update: {
-          duration?: string
-          featured?: boolean
-          free?: boolean
-          id?: string
-          name?: string
-          price_inr?: number
-          price_usd?: number
-          sort_order?: number
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      tasks: {
-        Row: {
-          completed: boolean
           created_at: string
-          date: string
+          due_date: string | null
           id: string
+          is_completed: boolean
+          notes: string | null
           priority: string
           title: string
           updated_at: string
@@ -295,55 +50,23 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          completed?: boolean
           created_at?: string
-          date?: string
+          due_date?: string | null
           id?: string
-          priority: string
-          title: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          completed?: boolean
-          created_at?: string
-          date?: string
-          id?: string
+          is_completed?: boolean
+          notes?: string | null
           priority?: string
-          title?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      tips: {
-        Row: {
-          color: string
-          created_at: string
-          description: string | null
-          id: string
-          is_pinned: boolean
-          title: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          color?: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_pinned?: boolean
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          color?: string
           created_at?: string
-          description?: string | null
+          due_date?: string | null
           id?: string
-          is_pinned?: boolean
+          is_completed?: boolean
+          notes?: string | null
+          priority?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -352,53 +75,22 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          created_at: string
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          created_at?: string
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
+          created_at?: string
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-      user_subscriptions: {
-        Row: {
-          created_at: string
-          ends_at: string | null
-          id: string
-          plan_code: string
-          started_at: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          ends_at?: string | null
-          id?: string
-          plan_code?: string
-          started_at?: string
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          ends_at?: string | null
-          id?: string
-          plan_code?: string
-          started_at?: string
-          status?: string
-          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -408,13 +100,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      get_leaderboard: {
-        Args: { p_period: string }
-        Returns: {
-          completed_count: number
-          display_name: string
-        }[]
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -424,7 +109,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -552,7 +237,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "user"],
     },
   },
 } as const
