@@ -6,14 +6,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AdminPricingEditor } from '@/components/AdminPricingEditor';
+import { Navigate } from 'react-router-dom';
+import { useUserPlan } from '@/hooks/useUserPlan';
 
 type AdminTask = { id: string; display_name: string; title: string; priority: string; completed: boolean };
 
 export default function AdminTasks() {
+  const { isAdmin, loading: planLoading } = useUserPlan();
   const [tasks, setTasks] = useState<AdminTask[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    if (!isAdmin) return;
     setLoading(true);
     try {
       const { data: sessionData } = await supabase.auth.getSession();
@@ -34,9 +38,16 @@ export default function AdminTasks() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!planLoading && isAdmin) void load();
+  }, [isAdmin, load, planLoading]);
+
+  if (planLoading) {
+    return <div className="mx-auto max-w-6xl p-6 text-sm text-muted-foreground">Checking admin access…</div>;
+  }
+  if (!isAdmin) return <Navigate to="/dashboard/todo" replace />;
   const grouped = tasks.reduce<Record<string, AdminTask[]>>((groups, task) => {
     (groups[task.display_name] ??= []).push(task);
     return groups;

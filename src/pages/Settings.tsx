@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { Bell, User } from 'lucide-react';
+import { Bell, User, LayoutGrid } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { ALL_NAV_PAGES, getVisiblePages, setVisiblePages, subscribeVisiblePages, type NavPageId } from '@/lib/nav-preferences';
 import { toast } from '@/hooks/use-toast';
 import {
   loadLocalSettings,
@@ -28,6 +29,7 @@ const notificationRows: Array<{ key: NotificationToggleKey; label: string; desc:
 
 export default function Settings() {
   const { user } = useAuth();
+  const [visiblePages, setVisiblePagesState] = useState<NavPageId[]>(() => getVisiblePages(user?.id));
   const [settings, setSettings] = useState<NotificationSettings>(() => loadLocalSettings(user?.id));
   const notificationSupported = typeof Notification !== 'undefined';
   const [permission, setPermission] = useState<NotificationPermission>(
@@ -36,6 +38,19 @@ export default function Settings() {
   const [profileName, setProfileName] = useState('');
   const [profileEmail, setProfileEmail] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    setVisiblePagesState(getVisiblePages(user?.id));
+    return subscribeVisiblePages(() => setVisiblePagesState(getVisiblePages(user?.id)));
+  }, [user?.id]);
+
+  const togglePage = (id: NavPageId, checked: boolean) => {
+    const next = checked
+      ? Array.from(new Set([...visiblePages, id]))
+      : visiblePages.filter((page) => page !== id);
+    setVisiblePagesState(next);
+    setVisiblePages(user?.id, next);
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -139,9 +154,10 @@ export default function Settings() {
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-4">
+        <TabsList className="mb-4 grid w-full grid-cols-3">
           <TabsTrigger value="profile" className="gap-2"><User className="h-4 w-4" /> Profile</TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2"><Bell className="h-4 w-4" /> Notifications</TabsTrigger>
+          <TabsTrigger value="pages" className="gap-2"><LayoutGrid className="h-4 w-4" /> Pages</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile">
@@ -234,6 +250,31 @@ export default function Settings() {
           ))}
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="pages">
+          <Card>
+            <CardHeader>
+              <CardTitle>Visible menu pages</CardTitle>
+              <CardDescription>Choose which pages appear in your laptop sidebar and mobile bottom bar.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {ALL_NAV_PAGES.map((page) => (
+                <div key={page.id} className="flex items-center justify-between gap-4 border-b py-2.5 last:border-0">
+                  <div>
+                    <div className="text-sm font-medium">{page.label}</div>
+                    <div className="text-xs text-muted-foreground">{page.locked ? 'Always visible' : page.url}</div>
+                  </div>
+                  <Switch
+                    checked={page.locked ? true : visiblePages.includes(page.id)}
+                    disabled={page.locked}
+                    aria-label={`Show ${page.label} in menus`}
+                    onCheckedChange={(checked) => togglePage(page.id, checked)}
+                  />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

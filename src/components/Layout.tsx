@@ -1,6 +1,6 @@
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { Download, CheckSquare, Target, Timer, Trophy, ShieldCheck, Settings as SettingsIcon, LogOut, LogIn, Bell, X, CreditCard } from 'lucide-react';
+import { Download, CheckSquare, Target, Timer, Trophy, Settings as SettingsIcon, LogOut, LogIn, Bell, X, CreditCard, Flame, StickyNote } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,8 +12,8 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useSmartNotifications } from '@/hooks/useSmartNotifications';
-import { supabase } from '@/integrations/supabase/client';
 import { ensurePermission } from '@/lib/notifications/scheduler';
+import { getVisiblePages, subscribeVisiblePages, type NavPageId } from '@/lib/nav-preferences';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,11 +30,16 @@ export function Layout() {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   useSmartNotifications();
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [visiblePageIds, setVisiblePageIds] = useState(() => getVisiblePages(user?.id));
   const [permissionState, setPermissionState] = useState<NotificationPermission>(
     typeof Notification !== 'undefined' ? Notification.permission : 'denied',
   );
   const [permissionPromptDismissed, setPermissionPromptDismissed] = useState(false);
+
+  useEffect(() => {
+    setVisiblePageIds(getVisiblePages(user?.id));
+    return subscribeVisiblePages(() => setVisiblePageIds(getVisiblePages(user?.id)));
+  }, [user?.id]);
 
   useEffect(() => {
     if (!user) {
@@ -85,20 +90,6 @@ export function Layout() {
     </div>
   ) : null;
 
-  useEffect(() => {
-    if (!user) {
-      setIsAdmin(false);
-      return;
-    }
-    (supabase as any)
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id)
-      .eq('role', 'admin')
-      .maybeSingle()
-      .then(({ data }: { data: { role: string } | null }) => setIsAdmin(Boolean(data)));
-  }, [user]);
-
   const handleSignOut = async () => {
     await signOut();
   };
@@ -119,13 +110,16 @@ export function Layout() {
     }
   };
 
-  const navigationItems = [
-    { href: '/dashboard/todo', icon: CheckSquare, label: 'Todo' },
-    { href: '/dashboard/pomodoro', icon: Timer, label: 'Pomodoro' },
-    { href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
-    { href: '/dashboard/goals', icon: Target, label: 'Goals' },
-    { href: '/dashboard/settings', icon: SettingsIcon, label: 'Settings' },
+  const allMobileItems = [
+    { id: 'todo', href: '/dashboard/todo', icon: CheckSquare, label: 'Todo' },
+    { id: 'habits', href: '/dashboard/habits', icon: Flame, label: 'Habits' },
+    { id: 'pomodoro', href: '/dashboard/pomodoro', icon: Timer, label: 'Pomodoro' },
+    { id: 'leaderboard', href: '/dashboard/leaderboard', icon: Trophy, label: 'Leaderboard' },
+    { id: 'goals', href: '/dashboard/goals', icon: Target, label: 'Goals' },
+    { id: 'notes', href: '/dashboard/notes', icon: StickyNote, label: 'Notes' },
+    { id: 'settings', href: '/dashboard/settings', icon: SettingsIcon, label: 'Settings' },
   ];
+  const navigationItems = allMobileItems.filter((item) => visiblePageIds.includes(item.id as NavPageId));
 
   const ProfileMenu = (
     user ? (
@@ -150,11 +144,6 @@ export function Layout() {
           <DropdownMenuItem onClick={() => navigate('/dashboard/settings')}>
             <SettingsIcon className="h-4 w-4 mr-2" /> Settings
           </DropdownMenuItem>
-          {isAdmin && (
-            <DropdownMenuItem onClick={() => navigate('/dashboard/admin-tasks')}>
-              <ShieldCheck className="h-4 w-4 mr-2" /> Admin tasks
-            </DropdownMenuItem>
-          )}
           <DropdownMenuItem onClick={handleSignOut}>
             <LogOut className="h-4 w-4 mr-2" /> Logout
           </DropdownMenuItem>
@@ -195,8 +184,11 @@ export function Layout() {
           {NotificationPrompt}
           <Outlet />
         </main>
-        <footer className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-          <nav className="grid grid-cols-5 items-center h-16 px-1 max-w-md mx-auto">
+        <footer className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/60">
+          <nav
+            className="mx-auto grid h-16 w-full max-w-lg items-center gap-0.5 px-1.5"
+            style={{ gridTemplateColumns: `repeat(${Math.max(1, navigationItems.length)}, minmax(0, 1fr))` }}
+          >
             {navigationItems.map((item) => (
               <NavigationLink
                 key={item.href}
